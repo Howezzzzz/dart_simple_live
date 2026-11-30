@@ -1867,11 +1867,17 @@ mixin PlayerMixin {
     return next;
   }
 
+  /// 热源（size/layout）旁路入口的**可覆写钩子**（R4 4a-1）。
+  /// 同 `_tracePipelinePreApply` 的理由：mixin 不能直呼 `PlayerController.applyPipelineChange`。
+  /// 默认=直调写链（等价旧行为）；`PlayerController` 覆写为中枢委派（带 [APPLY] 留痕）。
+  Future<void> _applyHotPipeline(String source) => _syncRtxVsrCrop(trigger: source);
+
   /// 防抖入口：播放区尺寸变化（窗口缩放/面板拖动/进退全屏）等场景调用。
   void scheduleRtxVsrSync() {
     _vsrSyncDebounce?.cancel();
     _vsrSyncDebounce = Timer(const Duration(milliseconds: 250), () {
-      _syncRtxVsrCrop(trigger: 'layout');
+      // R4 4a-1：布局旁路入口收拢到中枢（经可覆写钩子；等价委派 + 留痕）
+      _applyHotPipeline('layout');
     });
   }
 
@@ -3137,7 +3143,8 @@ class PlayerController extends BaseController
         _lastRtxVsrSignature = null;
       }
       _tlMark('源分辨率 ${player.state.width}x${player.state.height}');
-      _syncRtxVsrCrop(trigger: 'size');
+      // R4 4a-1：尺寸旁路入口收拢到中枢（经可覆写钩子；等价委派 + 留痕）
+      _applyHotPipeline('size');
       // RISK-17：分辨率一到就记下来（与「自适应/自动全屏」等设置解耦），
       // 供页面判定覆盖式面板；否则在未开自适应或处于全屏时该值恒为 0 → 永不折叠。
       if ((player.state.width ?? 0) > 0 && (player.state.height ?? 0) > 0) {
@@ -3165,7 +3172,8 @@ class PlayerController extends BaseController
       if (event == null) {
         _lastRtxVsrSignature = null;
       }
-      _syncRtxVsrCrop(trigger: 'size');
+      // R4 4a-1：尺寸旁路入口收拢到中枢（经可覆写钩子；等价委派 + 留痕）
+      _applyHotPipeline('size');
       if ((player.state.width ?? 0) > 0 && (player.state.height ?? 0) > 0) {
         final (pw, ph) =
             _panelAspectSize(player.state.width, player.state.height);
@@ -3257,6 +3265,10 @@ class PlayerController extends BaseController
     );
   }
 
+  /// R4 4a-1：热源日志限频状态（**仅影响日志，不影响委派**）。
+  DateTime? _applyLogAt;
+  int _applyLogPending = 0;
+
   /// 统一留痕 `[APPLY] source=`（期望态 vs 已应用态）。
   ///
   /// 设计取舍（守既有语义，不重写已验证逻辑）：
@@ -3270,35 +3282,61 @@ class PlayerController extends BaseController
     if (_playerDisposed) {
       return;
     }
-    Log.d('[APPLY] source=$source 期望: 均衡=${AppSettingsController.instance.volumeNorm.value}'
-        '（已挂=$_volumeNormApplied 能力=${PlayerMixin.afLoudnormSupported}）'
-        ' VSR=${Platform.isWindows && AppSettingsController.instance.enableRtxVsr.value}'
-        '（链=$_rtxVsrChainApplied scale=${_lastRtxVsrScale?.toStringAsFixed(2) ?? "-"}）');
-    // R1（C3·纯增量）：期望/已应用聚合 → 纯 diff 留痕。
-    // [APPLY-diff] 为新增行，不影响现有 [APPLY] 行格式；**仅描述不驱动**——
-    // 不做任何短路/跳过，委派保持无条件（实施卡 §三 三条例证）。
-    final r1Desired = _buildDesired();
-    final r1Applied = _aggregateApplied();
-    final r1Change = pipelineDiff(r1Desired, r1Applied);
-    final r1ChangeNote = r1Change.normEnable == null
-        ? '${r1Change.normAction.name}'
-        : '${r1Change.normAction.name}(enable=${r1Change.normEnable})';
-    Log.d('[APPLY-diff] source=$source diff: norm=$r1ChangeNote'
-        ' vsr=${r1Change.vsrIntent?.action ?? "-"}'
-        '${r1Change.vsrIntent?.deferred ?? false ? ' (deferred)' : ''}'
-        ' gateApplicable=${r1Desired.vsrGateApplicable}'
-        ' | ${serializeApplied(r1Desired, r1Applied)}');
+    // R4 4a-1：热源（size/layout）日志限频——**只限日志，委派无条件执行**。
+    // 判定必须在首个 `await` 之前**同步完成并捕获为局部值**（卡级验证必修①：
+    // 末尾 `[APPLY] 结果` 用局部 `logNow`，勿 await 后重读 `_applyLogAt`）。
+    final applyNow = DateTime.now();
+    final applyGate = applyLogGate(
+      hot: isHotApplySource(source),
+      now: applyNow,
+      lastAt: _applyLogAt,
+      pending: _applyLogPending,
+    );
+    final logNow = applyGate.shouldLog;
+    final coalescedToPrint = applyGate.coalescedToPrint;
+    if (logNow) {
+      _applyLogAt = applyNow;
+      _applyLogPending = 0;
+    } else {
+      _applyLogPending = applyGate.nextPending;
+    }
+    if (logNow) {
+      Log.d('[APPLY] source=$source 期望: 均衡=${AppSettingsController.instance.volumeNorm.value}'
+          '（已挂=$_volumeNormApplied 能力=${PlayerMixin.afLoudnormSupported}）'
+          ' VSR=${Platform.isWindows && AppSettingsController.instance.enableRtxVsr.value}'
+          '（链=$_rtxVsrChainApplied scale=${_lastRtxVsrScale?.toStringAsFixed(2) ?? "-"}）');
+      // R1（C3·纯增量）：期望/已应用聚合 → 纯 diff 留痕。
+      // [APPLY-diff] 为新增行，不影响现有 [APPLY] 行格式；**仅描述不驱动**——
+      // 不做任何短路/跳过，委派保持无条件（实施卡 §三 三条例证）。
+      final r1Desired = _buildDesired();
+      final r1Applied = _aggregateApplied();
+      final r1Change = pipelineDiff(r1Desired, r1Applied);
+      final r1ChangeNote = r1Change.normEnable == null
+          ? '${r1Change.normAction.name}'
+          : '${r1Change.normAction.name}(enable=${r1Change.normEnable})';
+      Log.d('[APPLY-diff] source=$source diff: norm=$r1ChangeNote'
+          ' vsr=${r1Change.vsrIntent?.action ?? "-"}'
+          '${r1Change.vsrIntent?.deferred ?? false ? ' (deferred)' : ''}'
+          ' gateApplicable=${r1Desired.vsrGateApplicable}'
+          '${coalescedToPrint > 0 ? ' coalesced=$coalescedToPrint' : ''}'
+          ' | ${serializeApplied(r1Desired, r1Applied)}');
+    }
     if (norm) {
       await _syncVolumeNorm();
     }
     if (vsr && Platform.isWindows) {
       await _syncRtxVsrCrop(trigger: source);
     }
-    if (!_playerDisposed) {
+    if (!_playerDisposed && logNow) {
       Log.d('[APPLY] source=$source 结果: 均衡已挂=$_volumeNormApplied'
           ' 链=$_rtxVsrChainApplied scale=${_lastRtxVsrScale?.toStringAsFixed(2) ?? "-"}');
     }
   }
+
+  /// R4 4a-1：热源旁路入口钩子的实现——统一走中枢（等价委派 + [APPLY] 留痕）。
+  @override
+  Future<void> _applyHotPipeline(String source) =>
+      applyPipelineChange(source, norm: false, vsr: true);
 
   /// ① 批次 B（1.08.84 / C3 R3）：`PlayerMixin._tracePipelinePreApply` 的实现——
   /// 将进房预挂的留痕委派给统一中枢，**固定 `norm: false, vsr: false`**（留痕 only）：
