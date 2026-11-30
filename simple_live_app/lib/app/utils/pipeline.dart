@@ -327,3 +327,31 @@ String serializeApplied(PipelineDesired desired, PipelineApplied a) {
   }
   return buf.toString();
 }
+
+/// R4 4a-1：热源日志限频判定（**纯函数，便于单测**）。
+///
+/// 语义：`hot==false`（非热源）恒打印；热源在 `window` 窗口内抑制打印并累加待合并计数，
+/// 过窗后打印一次并附上「自上次打印以来被合并的调用数」。**只用于日志，不驱动行为。**
+///
+/// 返回 `(shouldLog, coalescedToPrint, nextPending)`：
+/// - `shouldLog=true` → 本次打印；`coalescedToPrint`=要附带的合并数（0=无需）；`nextPending`=0。
+/// - `shouldLog=false` → 本次不打印；`coalescedToPrint`=0；`nextPending`=`pending+1`（写回）。
+({bool shouldLog, int coalescedToPrint, int nextPending}) applyLogGate({
+  required bool hot,
+  required DateTime now,
+  required DateTime? lastAt,
+  required int pending,
+  Duration window = const Duration(milliseconds: 200),
+}) {
+  if (!hot) {
+    return (shouldLog: true, coalescedToPrint: 0, nextPending: 0);
+  }
+  final elapsedOk = lastAt == null || now.difference(lastAt) >= window;
+  if (elapsedOk) {
+    return (shouldLog: true, coalescedToPrint: pending, nextPending: 0);
+  }
+  return (shouldLog: false, coalescedToPrint: 0, nextPending: pending + 1);
+}
+
+/// 热源判定：`size`/`layout` 为 resize 风暴高发源（纯函数）。
+bool isHotApplySource(String source) => source == 'size' || source == 'layout';

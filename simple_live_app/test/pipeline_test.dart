@@ -340,4 +340,45 @@ void main() {
       expect(c.isEmpty, true);
     });
   });
+
+  group('R4 4a-1 热源日志限频（applyLogGate / isHotApplySource）', () {
+    test('热源判定：size/layout 为热源，其余（toggle-*/resume-pending/init/room-enter…）非热源', () {
+      expect(isHotApplySource('size'), true);
+      expect(isHotApplySource('layout'), true);
+      for (final s in ['toggle-norm', 'toggle-vsr', 'resume-pending', 'init', 'room-enter', 'source', 'switch']) {
+        expect(isHotApplySource(s), false, reason: s);
+      }
+    });
+
+    test('非热源不受限频影响：恒 shouldLog=true、计数不累加（卡级验证必修②）', () {
+      final t0 = DateTime(2026, 1, 1);
+      final g = applyLogGate(hot: false, now: t0, lastAt: t0, pending: 7);
+      expect(g.shouldLog, true);
+      expect(g.coalescedToPrint, 0);
+      expect(g.nextPending, 0);
+    });
+
+    test('热源：首条打印；窗口内抑制并累加；过窗打印并附带 coalesced', () {
+      final t0 = DateTime(2026, 1, 1);
+      var g = applyLogGate(hot: true, now: t0, lastAt: null, pending: 0);
+      expect(g.shouldLog, true);
+      expect(g.coalescedToPrint, 0);
+      g = applyLogGate(hot: true, now: t0.add(const Duration(milliseconds: 100)), lastAt: t0, pending: 0);
+      expect(g.shouldLog, false);
+      expect(g.nextPending, 1);
+      g = applyLogGate(hot: true, now: t0.add(const Duration(milliseconds: 150)), lastAt: t0, pending: 1);
+      expect(g.shouldLog, false);
+      expect(g.nextPending, 2);
+      g = applyLogGate(hot: true, now: t0.add(const Duration(milliseconds: 250)), lastAt: t0, pending: 2);
+      expect(g.shouldLog, true);
+      expect(g.coalescedToPrint, 2);
+      expect(g.nextPending, 0);
+    });
+
+    test('热源：199ms 抑制 / 200ms 边界（>= window）放行', () {
+      final t0 = DateTime(2026, 1, 1);
+      expect(applyLogGate(hot: true, now: t0.add(const Duration(milliseconds: 199)), lastAt: t0, pending: 0).shouldLog, false);
+      expect(applyLogGate(hot: true, now: t0.add(const Duration(milliseconds: 200)), lastAt: t0, pending: 0).shouldLog, true);
+    });
+  });
 }
