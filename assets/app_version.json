@@ -1,15 +1,15 @@
 {
-    "version": "1.08.93",
-    "version_num": 1008093,
-    "version_desc": "- 同步上游：**抖音访客模式下的画质列表里不再出现 fake「原画」**（那档实际不可播，已剔除）\n- 同步上游：**设置初始化改为单次调用**（避免启动时重复初始化，更稳）\n- 请复测：抖音画质列表（应无「原画」）、设置项（主题 / 首页排序 / 淡幕参数 / 关注快照）正常、其它平台不回归",
+    "version": "1.08.94",
+    "version_num": 1008094,
+    "version_desc": "- 内部维护：**管线写权收拢（热路径）** —— 把「窗口尺寸 / 面板布局」两处旁路入口统一收拢到管线中枢，行为不变（画质增强 VSR、音量均衡、沉浸式界面等定制全部原样保留）；仅新增内部诊断日志限频，用户无感\n- 请复测：进房、开关画质增强（VSR）、切换线路、窗口尺寸 / 全屏切换后画面与面板正常",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.93/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.93/Slive-1.08.93+1008093-windows-setup.exe",
-        "macos": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.93/simple_live_app-1.08.93+1008093-macos.dmg",
-        "linux": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.93/Slive-x86_64-linux.deb",
-        "linux_flatpak": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.93/Slive-x86_64.flatpak"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.94/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.94/Slive-1.08.94+1008094-windows-setup.exe",
+        "macos": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.94/simple_live_app-1.08.94+1008094-macos.dmg",
+        "linux": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.94/Slive-x86_64-linux.deb",
+        "linux_flatpak": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.94/Slive-x86_64.flatpak"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -17,10 +17,10 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "30d3cb6eff47a41ef6e5a67da09390fde2bb935b3a341b2d664b3cf9010ac537",
-        "windows": "4b8f14f3f7f9ff6ca201e3151da5b7bd49a0b133752d155c5c2cb23a26f489f6",
-        "macos": "74ac142a2301e5bea70076342f390f8186d455fa9a4a9c544757c3f51842c336",
-        "linux": "c333cffbd91626cb98a335da725b02699fc396af113cd47f261452f76dd808f8",
-        "linux_flatpak": "1dccde3ced482887306ce7191ddd1e93227cce14485f4ead91c4da2167bb1e1c"
+        "android": "7d481514f917ba14a8ae6ebc83f4788333749eb1587f93249fed7e5701c56da4",
+        "windows": "fd7d9537886520d58f5583debc65ecbb77dd71e018cad784182450a80eaa124c",
+        "macos": "85104f1c4be9f935317f0e41b3cd785cbf1a3c8c35146b93dbcb91e5fd747dd4",
+        "linux": "976c847db5e8531b180e2228c408290406812e09fddf26a517ce62a0c83023d0",
+        "linux_flatpak": "e8d1a76b461313889238d19cb1d53ab98ab452e4b025a05cd5a0f45d3aef8657"
     }
 }
