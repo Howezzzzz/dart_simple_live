@@ -1031,27 +1031,39 @@ mixin PlayerMixin {
   /// **断环论证**（方案 §12.17.10 必修1）：写的是 mpv 真值（非 Rx 派生）⇒ 写后即不动点；
   /// 时间闸 ⇒ 环周期 >4s 且有界；面板仅变 ≤2px（≈0.06%）落 area 量化 + scale 滞回门内 ⇒ 环不闭合。
   void _maybeSyncVsrDisplayGrid() {
-    if (_playerDisposed || !Platform.isWindows || !_rtxVsrChainApplied) return;
+    if (_playerDisposed || !Platform.isWindows || !_rtxVsrChainApplied) {
+      _blTrace('truth', 'e$_vsrRepairEpoch:ext', 'ext(disposed/nonWin/no-chain)');
+      return;
+    }
     if (!vsrDisplayAspectWritable(
       correctorFired: _vsrCorrectorFired,
       chainApplied: _rtxVsrChainApplied,
     )) {
+      _blTrace('truth', 'e$_vsrRepairEpoch:aspect-locked', 'aspect 不可写(correctorFired=$_vsrCorrectorFired)');
       return;
     }
     final cur = _vsrDisplaySize;
     final v = _lastVoutDwh;
-    if (cur == null || v == null || v.$1 <= 0 || v.$2 <= 0) return;
-    if (cur == v) return; // 幂等：稳态零写
+    if (cur == null || v == null || v.$1 <= 0 || v.$2 <= 0) {
+      _blTrace('truth', 'e$_vsrRepairEpoch:null', 'cur/v null|<=0');
+      return;
+    }
+    if (cur == v) {
+      _blTrace('truth', 'e$_vsrRepairEpoch:idempotent', 'cur==v 幂等');
+      return;
+    }
     // ① 静默门（1.08.89/ISS-320：真值采纳用**专用短门**，不再共用校正器 2s，缩短过渡期）。
     final lastWrite = _lastVsrChainWriteAt;
     if (lastWrite != null &&
         DateTime.now().difference(lastWrite) < vsrTruthQuietAfterWrite) {
+      _blTrace('truth', 'e$_vsrRepairEpoch:gate1', '门①静默');
       return;
     }
     // ② 稳定门（1.08.89/ISS-320：读专用锚 `_voutTruthSince` + 短门）。
     final s = _voutTruthSince;
     if (s == null ||
         DateTime.now().difference(s) < vsrTruthStableDuration) {
+      _blTrace('truth', 'e$_vsrRepairEpoch:gate2', '门②稳定');
       return;
     }
     // 1.08.88（ISS-318）：主防——拒绝采纳「== 源尺寸」的真值。首开/换源时链写前的旧真值
@@ -1061,7 +1073,10 @@ mixin PlayerMixin {
     // 旋转源真值跟随永不生效。w/h 不可得 → (0,0) ⇒ 恒不拒（放行，方向保守）。
     final vp = player.state.videoParams;
     final srcSize = vsrRotatedSourceSize(w: vp.w, h: vp.h, rotate: vp.rotate);
-    if (v == srcSize) return;
+    if (v == srcSize) {
+      _blTrace('truth', 'e$_vsrRepairEpoch:src-size', '拒==源尺寸');
+      return;
+    }
     _vsrTruthGrid = v;
     _vsrTruthKey = _lastChainKey;
     _vsrDisplaySize = v;
@@ -1079,6 +1094,7 @@ mixin PlayerMixin {
     }
     Log.d('[VSR] 面板网格跟随真值 dw/dh=${v.$1}x${v.$2}'
         '（预测 renderSize 仅首笔过渡；键=$_lastChainKey）');
+    _blTrace('truth', 'e$_vsrRepairEpoch:adopt:${v.$1}x${v.$2}', '采纳 dw/dh=${v.$1}x${v.$2}');
   }
 
   /// v3.2：从 `video-out-params` 事件值解析 dw/dh → 更新缓存；**仅当 dw/dh 值变化时**
@@ -1118,12 +1134,34 @@ mixin PlayerMixin {
         _voutStableSince = DateTime.now();
         _voutTruthSince = DateTime.now(); // 1.08.89（ISS-320）：真值采纳专用锚（值变即重置）
       }
+      // R4 B-lite T1：入口级联触发（值变/sig 转移才打；含 WH-only 变化，卡 §3.1）
+      _blTrace('entry',
+          'e$_vsrRepairEpoch|${dw}x$dh|${wv ?? -1}x${hv ?? -1}|$_rtxVsrChainApplied',
+          'cascade dw/dh=${dw}x$dh w/h=${wv ?? -1}x${hv ?? -1} chain=$_rtxVsrChainApplied scale=${_lastRtxVsrScale?.toStringAsFixed(2) ?? "-"}');
       _maybeCompleteVsrSettle(); // v3.5 C2：唤醒写链定序等待器
       _maybeApplyVsrCorrector();
       _maybeRepairVsrCrop(); // v3.5 C1：应用级修因（条件式；crop 未被 VO 应用 → 重放自救）
       _maybeSyncVsrDisplayGrid(); // 1.08.87（ISS-316）：面板网格真值跟随（稳定 ≥2s 才采纳）
     } catch (_) {
       // 解析失败：跳过该条、缓存保持旧值（g4）。
+    }
+  }
+
+  // ===== R4 B-lite（N9 观测先行）：几何级联观测 trace 的「转移门」 =====
+  // 只写不读决策（零行为）；仅当 sig 与上次不同才留痕（防 30/s 常态洪峰，见实施卡 §3.2）。
+  // sig 前缀含 `_vsrRepairEpoch` → 跨代际必变、防整代际零 trace（卡 §3.2）。
+  // 注：**只允许纯 `Log.d`**（禁 `_logGeom`：其 async + mpv getProperty 往返会在事件 drain 内阻塞）。
+  final Map<String, String> _blSig = <String, String>{};
+  /// 转移门：sig 变化返回 true（应留痕）；同 sig 返回 false。
+  bool _blFlip(String site, String sig) {
+    if (_blSig[site] == sig) return false;
+    _blSig[site] = sig;
+    return true;
+  }
+  /// 级联观测留痕（转移触发）。**禁用 `_logGeom`**。
+  void _blTrace(String site, String sig, String detail) {
+    if (_blFlip(site, sig)) {
+      Log.d('[GEOM-TRACE] $site $detail');
     }
   }
 
@@ -1174,16 +1212,26 @@ mixin PlayerMixin {
   /// v3.5 C2：out-params 事件到达时唤醒等待器——命中期望 dw/dh 或被新目标 abort 即完成。
   void _maybeCompleteVsrSettle() {
     final c = _vsrSettleWaiter;
-    if (c == null || c.isCompleted) return;
+    if (c == null || c.isCompleted) {
+      _blTrace('settle', 'e$_vsrRepairEpoch:no-waiter', 'c-null/completed');
+      return;
+    }
     if (_vsrDesiredCrop != _vsrSettleCrop) {
       c.complete(); // abort：等待期间目标已被新写链替换（新链排在写锁之后）
+      _blTrace('settle', 'e$_vsrRepairEpoch:abort', 'abort(目标被替换)->complete');
       return;
     }
     final v = _lastVoutWH; // v3.5h：帧真实尺寸判落定
     final pairs = _vsrSettlePairs;
-    if (v == null || pairs == null) return;
+    if (v == null || pairs == null) {
+      _blTrace('settle', 'e$_vsrRepairEpoch:no-pairs', 'v/pairs null');
+      return;
+    }
     if (vsrMatchesPair(pairs, v, tolPx: vsrRepairPairTolerancePx)) {
       c.complete();
+      _blTrace('settle', 'e$_vsrRepairEpoch:hit', 'hit->complete');
+    } else {
+      _blTrace('settle', 'e$_vsrRepairEpoch:miss', 'miss->fall-through');
     }
   }
 
@@ -1208,36 +1256,54 @@ mixin PlayerMixin {
     // 1.08.85 ③（门控周期内冻结）：必须置于代际一次性标志之前——否则窗内会先烧掉
     // `_vsrCorrectorFired` 再早退，该代际 self-heal 哑火（轮5-F4）。窗内冻结 = 消
     // 「aspect ↔ scale」环（log-1119-1055:993 实证窗内可过四门）；窗外自愈仅延 ≤3s。
-    if (_vsrDeferPlay) return;
-    if (_vsrCorrectorFired) return; // 代际一次性（防自激）
-    if (_playerDisposed || !Platform.isWindows || !_rtxVsrChainApplied) return;
+    if (_vsrDeferPlay) {
+      _blTrace('corrector', 'e$_vsrRepairEpoch:g0-defer', '门⓪ 窗内冻结');
+      return;
+    }
+    if (_vsrCorrectorFired) {
+      _blTrace('corrector', 'e$_vsrRepairEpoch:g0-fired', '门⓪ 一次性已烧');
+      return; // 代际一次性（防自激）
+    }
+    if (_playerDisposed || !Platform.isWindows || !_rtxVsrChainApplied) {
+      _blTrace('corrector', 'e$_vsrRepairEpoch:g0-env', '门⓪ 环境不符');
+      return;
+    }
     final v = _lastVoutDwh;
     final curW = videoWidthRx.value;
     final curH = videoHeightRx.value;
-    if (v == null || v.$1 <= 0 || v.$2 <= 0 || curW <= 0 || curH <= 0) return;
+    if (v == null || v.$1 <= 0 || v.$2 <= 0 || curW <= 0 || curH <= 0) {
+      _blTrace('corrector', 'e$_vsrRepairEpoch:g0-rx', '门⓪ Rx 未就绪/无 v');
+      return;
+    }
     final now = DateTime.now();
     final lastWrite = _lastVsrChainWriteAt;
     // ① 静默门（链写未知/距今 <2s：过渡态内不校正）。
     if (lastWrite == null ||
         now.difference(lastWrite) < vsrCorrectorQuietAfterWrite) {
+      _blTrace('corrector', 'e$_vsrRepairEpoch:g1', '门①静默');
       return;
     }
     final stableSince = _voutStableSince;
     // ② 稳定门（dw/dh 未连续 2s 不变）。
     if (stableSince == null ||
         now.difference(stableSince) < vsrCorrectorStableDuration) {
+      _blTrace('corrector', 'e$_vsrRepairEpoch:g2', '门②稳定');
       return;
     }
     final voRatio = v.$1 / v.$2;
     final curRatio = curW / curH;
     // ③ 容差门（比值差 ≤0.5%：967↔968 量化噪声 / 已校正 → 不写）。
     if ((voRatio - curRatio).abs() <= vsrCorrectorRatioTolerance) {
+      _blTrace('corrector',
+          'e$_vsrRepairEpoch:g3:${((voRatio - curRatio).abs() * 1000).round()}',
+          '门③容差 bucket=${((voRatio - curRatio).abs() * 1000).round()}(0.1%)');
       return;
     }
     // ④ crop 指纹门：dw/dh 比 == crop 目标比（房A）→ 关死，永不写。
     final target = _vsrDesiredCropRatio();
     if (target != null &&
         (voRatio - target).abs() <= vsrCorrectorRatioTolerance) {
+      _blTrace('corrector', 'e$_vsrRepairEpoch:g4', '门④crop指纹（房A）');
       return;
     }
     _vsrCorrectorFired = true;
@@ -1262,10 +1328,12 @@ mixin PlayerMixin {
         _armVsrFallbackTimer();
         Log.d('[VSR] 房B 校正器：四门通过 → 请求 crop 修因重放'
             '（Rx=${curW}x$curH 暂不迁就，dw/dh 比=$voRatio 目标=$cTarget）');
+        _blTrace('corrector', 'e$_vsrRepairEpoch:req-repair', '四门通过→请求修因重放');
       } else {
         _clearVsrCorrectorFallback();
         Log.d('[VSR] 房B 校正器：四门通过但无可重放（预算/链/目标）→ 直接 Rx 迁就兜底'
             '（Rx=${curW}x$curH 比=$voRatio）');
+        _blTrace('corrector', 'e$_vsrRepairEpoch:fallback-no-replay', '四门通过但无可重放→Rx 迁就');
         _applyVsrCorrectorFallback();
       }
     } else {
@@ -1275,6 +1343,7 @@ mixin PlayerMixin {
       _vsrDisplaySize = (videoWidthRx.value, curH);
       Log.d('[VSR] 房B 稳态校正器（无 crop 目标）：Rx=${curW}x$curH'
           ' → ${videoWidthRx.value}x$curH（dw/dh 比=$voRatio）');
+      _blTrace('corrector', 'e$_vsrRepairEpoch:fallback-no-target', '无 crop 目标→Rx 迁就');
     }
   }
 
@@ -1333,13 +1402,23 @@ mixin PlayerMixin {
   /// 条件式取代原「静默≥2s + 稳定≥2s + 固定延迟 250/600/1200ms」——不再猜时机（A-2/F-1 复核项）。
   /// 有界（`_vsrRepairBudget`）；命中目标即清 `_vsrCorrectorFallbackPending`；耗尽/超时落 v3.3 兜底。
   void _maybeRepairVsrCrop() {
-    if (_playerDisposed || !Platform.isWindows) return;
-    if (!_rtxVsrChainApplied || _vsrDesiredCrop.isEmpty) return;
+    if (_playerDisposed || !Platform.isWindows) {
+      _blTrace('repair', 'e$_vsrRepairEpoch:ext', '外层(disposed/nonWin)');
+      return;
+    }
+    if (!_rtxVsrChainApplied || _vsrDesiredCrop.isEmpty) {
+      _blTrace('repair', 'e$_vsrRepairEpoch:no-chain', '链未挂/crop 空');
+      return;
+    }
     final v = _lastVoutDwh;
     final vWH = _lastVoutWH; // v3.5h：落定判据用帧真实尺寸 w/h
-    if (v == null || vWH == null) return;
+    if (v == null || vWH == null) {
+      _blTrace('repair', 'e$_vsrRepairEpoch:null', 'v/vWH null');
+      return;
+    }
     if (_voutAppliedCropTarget()) {
       _clearVsrCorrectorFallback(); // 已应用 → 无需兜底
+      _blTrace('repair', 'e$_vsrRepairEpoch:applied', '已应用');
       return;
     }
     final now = DateTime.now();
@@ -1356,6 +1435,7 @@ mixin PlayerMixin {
     !_vsrDeferPlay) {
       Log.d('[VSR] 修因绝对兜底（≥${vsrCorrectorFallbackMaxWait.inSeconds}s 无进展）→ Rx 迁就');
       _finishVsrCorrectorFallback();
+      _blTrace('repair', 'e$_vsrRepairEpoch:fb-due', '修因绝对兜底→Rx 迁就');
       return;
     }
     final pairs = _vsrRepairPairs;
@@ -1372,15 +1452,34 @@ mixin PlayerMixin {
       cooldown: vsrRepairCooldown,
       budgetLeft: _vsrRepairBudget,
     );
-    if (!go) return;
+    if (!go) {
+      final landed = vsrMatchesPair(pairs, vWH, tolPx: vsrRepairPairTolerancePx);
+      final stableFor =
+          _voutWHStableSince == null ? null : now.difference(_voutWHStableSince!);
+      final ff = _vsrRepairBudget <= 0
+          ? 'budget'
+          : (!landed
+              ? 'landed'
+              : (stableFor == null || stableFor < vsrRepairStableDuration
+                  ? 'stableFor'
+                  : 'sinceRepair'));
+      _blTrace('repair', 'e$_vsrRepairEpoch:nogo:$ff:${_vsrRepairBudget}', '!go first-fail=$ff budget=$_vsrRepairBudget');
+      return;
+    }
     // v3.5d 复核 P2：先确认「真能调度」再扣预算/推进冷却锚点（否则守卫静默 return 时空转）。
-    if (!_scheduleVsrCropReplay(_vsrDesiredCrop)) return;
+    // R4 B-lite §3.3 例外条款：为避免二次调用副作用函数而做「等价局部化重写」（值语义不变、调用次数不变）。
+    final schedOk = _scheduleVsrCropReplay(_vsrDesiredCrop);
+    if (!schedOk) {
+      _blTrace('repair', 'e$_vsrRepairEpoch:sched-false', 'schedule false（未落定/budget=$_vsrRepairBudget）');
+      return;
+    }
     _vsrRepairBudget--;
     _vsrLastRepairAt = now; // v3.5c 复核 B-3：冷却锚点在**发起时**置位（写异常也不失效）
     Log.d('[VSR] 应用级修因：新 scale 已落定（w/h=${vWH.$1}x${vWH.$2}）但 crop 未应用'
         '（dw/dh=${v.$1}x${v.$2} 比 ${(v.$1 / v.$2).toStringAsFixed(6)}'
         ' 目标 ${_vsrDesiredCropRatio()?.toStringAsFixed(6)}）→ 重放'
         '（本代际剩 $_vsrRepairBudget）');
+    _blTrace('repair', 'e$_vsrRepairEpoch:replay', '重放（剩 $_vsrRepairBudget）');
   }
 
   /// v3.5 C1（C3 降级）：重放耗尽/超时的兜底——v3.3 的「Rx=960 迁就」语义。
