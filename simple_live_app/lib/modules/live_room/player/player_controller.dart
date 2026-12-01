@@ -269,7 +269,8 @@ mixin PlayerMixin {
       // 复验 P3：vsrOn 是本函数**开头**的快照，中途热关 VSR 会让它过期——若仍按它武装，
       // 后面 open(play:false) 就会白等到超时（最长 3s）。这里用实时判据再确认一次。
       _disarmVsrDeferPlay();
-      await _syncRtxVsrCrop(trigger: 'init');
+      // R4 4a-2：启动旁路入口收拢到中枢（经可覆写钩子；等价委派 + 留痕）
+      await _applyHotPipeline('init');
     }
     // 诊断：进房后 5s 快照（看得见现场状态）；绑定代际，避免跨初始化时旧定时器错标
     final snapshotEpoch = _tlEpoch;

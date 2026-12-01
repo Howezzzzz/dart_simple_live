@@ -842,7 +842,8 @@ class LiveRoomController extends PlayerController with WidgetsBindingObserver {
     tlMarkOpen(switchLine: true);
     // [APPLY] 覆盖「换线路 + 出错重试」两路（openSourceGated 与非 VSR 的 jump 都走这里，
     // 阶段4 复核：原来打在 openSourceGated 内、非 VSR 路径会漏）。
-    Log.d('[APPLY] source=switch-line/retry');
+    // R4 4a-2：换源留痕收拢到中枢（原为散点 raw log；trace-only，零 I/O）。
+    applyPipelineChange('switch-line/retry', norm: false, vsr: false);
     if (await openSourceGated(buildPlayerMediaList(), index: currentLineIndex)) {
       return;
     }
