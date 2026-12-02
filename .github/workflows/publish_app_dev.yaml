@@ -177,6 +177,9 @@ jobs:
 
   # 打包iOS、Mac
   build-mac-ios:
+    # R4 N9 临时（2026-12-02）：macOS runner 账号侧分配失败（连续 cancelled、0 step），先出其余平台。
+    # 恢复：删下面 `if: false` 行，并把 `build-mac-ios` 加回 release.needs。
+    if: false
     runs-on: macos-latest
     needs: prepare
 
@@ -501,7 +504,7 @@ jobs:
 
   # 发布：把本次构建的安装包挂到 Release（tag v<版本>），并回写 app_version.json 的分平台直链
   release:
-    needs: [prepare, build-android, build-mac-ios, build-linux, build-windows, build-flatpak]
+    needs: [prepare, build-android, build-linux, build-windows, build-flatpak]  # R4 N9 临时：build-mac-ios 暂不参与（macOS runner 不可用）
     runs-on: ubuntu-latest
     permissions:
       contents: write
