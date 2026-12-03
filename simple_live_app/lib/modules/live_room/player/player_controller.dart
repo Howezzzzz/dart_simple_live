@@ -1497,6 +1497,10 @@ mixin PlayerMixin {
     _vsrDisplaySize = (videoWidthRx.value, curH); // 1.08.86：网格对同步（防被 W3/W4/W5 冲回）
     Log.d('[VSR] 校正器兜底：Rx=${curW}x$curH'
         ' → ${videoWidthRx.value}x$curH（dw/dh 比=$voRatio）');
+    // R4 N10#1：旁路写点观测（零行为）
+    _blTrace('bypass-corrector-fallback',
+        'e$_vsrRepairEpoch:rat=${(voRatio * 1000).round()}',
+        'Rx 兜底迁就 Rx=${videoWidthRx.value}x$curH (dw/dh=$voRatio)');
     return true;
   }
 
@@ -1678,6 +1682,10 @@ mixin PlayerMixin {
         _vsrTruthGrid = null;
         _vsrTruthKey = null;
       }
+      // R4 N10#1：旁路写点观测（零行为）
+      _blTrace('bypass-sync-grid',
+          'e$_vsrRepairEpoch:aw=${_vsrDisplayAspect?.toStringAsFixed(4) ?? "-"}:chain=$_rtxVsrChainApplied',
+          '网格镜像 aspect=${_vsrDisplayAspect?.toStringAsFixed(4) ?? "-"} size=${_vsrDisplaySize?.toString() ?? "-"}');
     }
     // 去重签名：倍数 + 裁切值 + 源尺寸 + 链状态（**不能只用裁切值当键**，见字段注释）。
     final signature = '${s ?? -1}|$desired|${rawW}x$rawH|$_rtxVsrChainApplied';
@@ -1798,6 +1806,10 @@ mixin PlayerMixin {
           _voutTruthSince = null; // 1.08.89（ISS-320）：链写后真值锚作废
           Log.d('[VSR] 摘除滤镜链 #${++_vsrChainWriteCount}');
         }
+        // R4 N10#1：旁路写点观测（零行为）
+        _blTrace('bypass-chain-write',
+            'e$_vsrRepairEpoch:act=$vfAction:scale=${_lastRtxVsrScale?.toStringAsFixed(2) ?? "-"}',
+            '链写 $vfAction scale=${_lastRtxVsrScale?.toStringAsFixed(2) ?? "-"}');
         // v3.5 C2（写链定序）：vf 重建（升档/挂链）后，**等新 scale 的帧在 VO 落定**再下发
         // crop/setSize——否则 crop 会在旧 scale 帧上越界被 mpv 静默丢弃
         // （`Ignoring invalid --video-crop…`）且永不自动重放 → VO 滞留未裁满帧 → contain 黑带。
@@ -2113,6 +2125,10 @@ mixin PlayerMixin {
               videoHeightRx.value = geomH;
             }
             Log.d('[VSR] 门控 vsr-off 兜底摘链 #${++_vsrChainWriteCount}（无尺寸事件，sync 未写）');
+            // R4 N10#1：旁路写点观测（零行为）
+            _blTrace('bypass-gate-release',
+                'e$_vsrRepairEpoch|g$_vsrGateEpoch:vsr-off',
+                '门控热关摘链 Rx=${videoWidthRx.value}x${videoHeightRx.value}');
           }
         });
       } catch (e) {
@@ -2213,6 +2229,10 @@ mixin PlayerMixin {
       _voutTruthSince = null; // 1.08.89（ISS-320）：链写后真值锚作废
       Log.d('[VSR] 预挂兜底链 #${++_vsrChainWriteCount}'
           ' scale=${rtxVsrScale.toStringAsFixed(2)}（门控超时降级）');
+      // R4 N10#1：旁路写点观测（零行为）
+      _blTrace('bypass-gate-prehang',
+          'e$_vsrRepairEpoch|g$_vsrGateEpoch',
+          '预挂兜底链 scale=${rtxVsrScale.toStringAsFixed(2)}');
     } finally {
       _scheduleSuppressRelease(token);
     }
@@ -2605,6 +2625,9 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
     // 供页面判定覆盖式面板（分辨率变化时也能刷新；RISK-17）
     videoWidthRx.value = w;
     videoHeightRx.value = h;
+    // R4 N10#1：旁路写点观测（零行为）
+    _blTrace('bypass-fit-panel', 'e$_vsrRepairEpoch:w=${w}x${h}',
+        'fitPanelWidth Rx=$w x $h');
     Size? playerSize;
     double? contentWidth;
     try {
@@ -3252,6 +3275,8 @@ class PlayerController extends BaseController
             _panelAspectSize(player.state.width, player.state.height);
         videoWidthRx.value = pw;
         videoHeightRx.value = ph;
+        // R4 N10#1：旁路写点观测（零行为）
+        _blTrace('bypass-size-rx', 'e$_vsrRepairEpoch:${pw}x$ph', 'size(w) Rx=$pw x $ph');
       }
       if (player.state.width == null) {
         return;
@@ -3279,6 +3304,8 @@ class PlayerController extends BaseController
             _panelAspectSize(player.state.width, player.state.height);
         videoWidthRx.value = pw;
         videoHeightRx.value = ph;
+        // R4 N10#1：旁路写点观测（零行为）
+        _blTrace('bypass-size-rx', 'e$_vsrRepairEpoch:${pw}x$ph', 'size(h) Rx=$pw x $ph');
       }
       isVertical.value = (player.state.height ?? 9) > (player.state.width ?? 16);
       if (AppSettingsController.instance.autoFitWindowWidth.value &&
@@ -3750,6 +3777,9 @@ class PlayerController extends BaseController
             videoHeightRx.value = ph;
             Log.d('[VSR] toggle 预写面板几何: Rx=${pw}x$ph'
                 ' aspect=${aspect.toStringAsFixed(6)}');
+            // R4 N10#1：旁路写点观测（零行为）
+            _blTrace('bypass-toggle-prewrite', 'e$_vsrRepairEpoch:rx=${pw}x$ph',
+                'toggle 预写 Rx=${pw}x$ph');
           }
         } else {
           Log.d('[VSR] toggle 预写跳过（无终态比）');
