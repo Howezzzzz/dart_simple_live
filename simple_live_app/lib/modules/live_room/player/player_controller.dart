@@ -1711,6 +1711,8 @@ mixin PlayerMixin {
         // 置 null 后 release 走 L1759 `if (target != null)` 假分支 → L1765
         // `else if (reason == 'timeout')`：本分支 reason 恒 'chain-unchanged' ⇒ 不误触
         // `_preHangFallbackChain` 兕底（R3-4 正面证据）。
+        // R4 N10 族#2：门控观测（零行为）—— 置于 null 之前，保 `null;` 紧贴 release（ISS-289 守卫测试）
+        _blTrace('fam2-gate-store', 'g$_vsrGateEpoch:null', 'gate-store 作废 target(chain-unchanged)');
         _vsrDeferPlayTarget = null;
         _releaseVsrDeferPlay('chain-unchanged');
         return;
@@ -1729,6 +1731,8 @@ mixin PlayerMixin {
       );
       Log.d('[VSR] 门控: 暂存写链目标(触发=$trigger) scale=${s?.toStringAsFixed(2) ?? '-'}'
           ' crop="$desired" → settle 尾沿单次写入');
+      // R4 N10 族#2：门控观测（零行为）
+      _blTrace('fam2-gate-store', 'g$_vsrGateEpoch:store', 'gate-store 暂存 target trigger=$trigger');
       _scheduleVsrDeferPlayRelease();
       return;
     }
@@ -2010,6 +2014,8 @@ mixin PlayerMixin {
     _vsrToggleMaskTimer = null;
     _vsrGateIsToggle = false;
     Log.d('[VSR] 门控: 武装 timeout=${vsrDeferPlayTimeout.inMilliseconds}ms');
+    // R4 N10 族#2：门控观测（零行为）
+    _blTrace('fam2-arm-defer', 'g$_vsrGateEpoch', '武装门控 epoch=$_vsrGateEpoch');
     _vsrDeferPlayTimer = Timer(vsrDeferPlayTimeout, () {
       // 兜底：拿不到源分辨率（异常流）时不卡住，直接起播（此时可能仍有一次重启，属降级）。
       _releaseVsrDeferPlay('timeout');
@@ -2025,6 +2031,8 @@ mixin PlayerMixin {
     _vsrToggleRestartSeen = false; // 1.08.89（ISS-321）：本轮重置
     _vsrToggleMaskEpoch = _vsrGateEpoch; // 1.08.89（复核轮1）：绑定本轮代际
     showReadyMaskRx.value = true;
+    // R4 N10 族#2：门控观测（零行为）
+    _blTrace('fam2-arm-mask', 'g$_vsrGateEpoch', '遮罩武装 maskEpoch=$_vsrToggleMaskEpoch');
     _vsrToggleMaskTimer?.cancel();
     _vsrToggleMaskTimer = Timer(vsrDeferPlayTimeout, () {
       _vsrToggleMaskTimer = null;
@@ -2062,6 +2070,8 @@ mixin PlayerMixin {
     _vsrDeferPlayArmedAt = null;
     _vsrDeferPlayTarget = null;
     _vsrDeferPlay = false;
+    // R4 N10 族#2：门控观测（零行为）
+    _blTrace('fam2-disarm', 'g$_vsrGateEpoch', 'disarm 门控');
     // v3.5i：遮罩兜底 timer 同步撤销（不改 `_vsrToggleMaskOn`——release 需据其收遮罩）。
     _vsrToggleMaskTimer?.cancel();
     _vsrToggleMaskTimer = null;
@@ -2184,6 +2194,7 @@ mixin PlayerMixin {
           _vsrToggleMaskOn = false;
           showReadyMaskRx.value = false;
           Log.d('[VSR] toggle 遮罩撤下（本轮 restart 已完成）');
+          _blTrace('fam2-release-mask', 'g$_vsrGateEpoch:restart', '遮罩撤下(restart 已见)');
         } else {
           _vsrToggleMaskTimer?.cancel();
           _vsrToggleMaskTimer = Timer(vsrToggleMaskReleaseGrace, () {
@@ -2192,6 +2203,7 @@ mixin PlayerMixin {
               _vsrToggleMaskOn = false;
               showReadyMaskRx.value = false;
               Log.d('[VSR] toggle 遮罩撤下（宽限释放）');
+              _blTrace('fam2-release-mask', 'g$_vsrGateEpoch:grace', '遮罩撤下(宽限释放)');
             }
           });
           Log.d('[VSR] toggle 遮罩保留（短宽限后释放）');
@@ -3211,6 +3223,7 @@ class PlayerController extends BaseController
           _vsrToggleMaskOn = false;
           showReadyMaskRx.value = false;
           Log.d('[VSR] toggle 遮罩撤下（本轮 restart 完成）');
+          _blTrace('fam2-restart-mask', 'g$_vsrGateEpoch', 'restart 监听撤遮罩');
         }
         // 就绪门：**门控窗口内任何时刻的 restart 完成都记**（② 改序后：VSR 开的路径没有 seek
         // → 管线在暂停期就绪 → restart 完成会落在 play() **之前**，原「仅认 play 之后」会拿不到
@@ -3804,6 +3817,8 @@ class PlayerController extends BaseController
       _vsrGateIsToggle = true;
       _armVsrToggleMask(); // (c) 遮罩（_readyPending 时自动跳过）
       Log.d('[VSR] toggle 武装短门控（武装时在播=$_vsrGatePlayOnRelease）');
+      // R4 N10 族#2：门控观测（零行为）
+      _blTrace('fam2-toggle-arm', 'g$_vsrGateEpoch', 'toggle 武装短门控');
     }
     try {
       // C3·R2：写链委派中枢（原直调 `_syncRtxVsrCrop(trigger: 'toggle')`）。
