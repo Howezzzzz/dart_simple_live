@@ -1,12 +1,12 @@
 {
-    "version": "1.08.100",
-    "version_num": 1008100,
-    "version_desc": "- 内部维护：**就绪门观测补全** —— 为「进房 / 换线路」就绪门（盖遮罩 + 静音到首帧真正就绪）的状态机补齐内部诊断日志（覆盖 7 个状态切换站点），并补齐「开关画质增强时兜底撤遮罩」一处诊断缺口；行为不变（画质增强 VSR、音量\n- 请复测：进房起播、切换线路 / 出错重试、开关画质增强（VSR）、窗口尺寸 / 全屏切换后画面与面板正常\n- 说明：**本版暂只提供 Windows 与安卓安装包**（其余平台构建临时关闭，需要时再开启）",
+    "version": "1.08.101",
+    "version_num": 1008101,
+    "version_desc": "- 内部维护：**起播门控放行观测补全** —— 为「起播门控（defer-play）」的放行生命周期补齐内部诊断日志（覆盖 6 个站点：尾沿排定 / 上限硬放开 / 放行 / 放行作废 / 放行后写链跳过），行为不变（画质增强 VSR、音\n- 请复测：进房起播、切换线路 / 出错重试、开关画质增强（VSR）、窗口尺寸 / 全屏切换后画面与面板正常\n- 说明：**本版仍只提供 Windows 与安卓安装包**（其余平台构建临时关闭）",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.100/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.100/Slive-1.08.100+1008100-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.101/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.101/Slive-1.08.101+1008101-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "4e58c56d2ed1a24e59b2b92336a1b2fbf6a82d19ec5cd3ac51cdae5005f603f4",
-        "windows": "dd43ca9750e3955d9aec6e13ce90eff5fad4dc020443155afb55d38c977592df"
+        "android": "d504801b8031a7262b5c62d8a97ed4ad47952e99620aac6442853c652c581b61",
+        "windows": "3dfa80843644f7f987294e9c0c95e6873b418fe67cade3525c35865d0d557561"
     }
 }
