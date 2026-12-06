@@ -179,6 +179,7 @@ jobs:
   build-mac-ios:
     runs-on: macos-latest
     needs: prepare
+    if: false # 临时（Howe 2026-12-06）：本版仅出 Windows+Android；需要 macOS/iOS 时删除本行
 
     permissions:
       contents: write
@@ -272,6 +273,7 @@ jobs:
   # 打包 Linux
   build-linux:
     needs: prepare
+    if: false # 临时（Howe 2026-12-06）：本版仅出 Windows+Android；需要 Linux 时删除本行
     strategy:
       matrix:
         include:
@@ -453,6 +455,7 @@ jobs:
   # 打包 Flatpak
   build-flatpak:
     needs: prepare
+    if: false # 临时（Howe 2026-12-06）：本版仅出 Windows+Android；需要 Flatpak 时删除本行
     strategy:
       matrix:
         include:
@@ -501,7 +504,7 @@ jobs:
 
   # 发布：把本次构建的安装包挂到 Release（tag v<版本>），并回写 app_version.json 的分平台直链
   release:
-    needs: [prepare, build-android, build-mac-ios, build-linux, build-windows, build-flatpak]
+    needs: [prepare, build-android, build-windows] # 临时（Howe 2026-12-06）：仅 Windows+Android；恢复全平台时还原为 [prepare, build-android, build-mac-ios, build-linux, build-windows, build-flatpak]
     runs-on: ubuntu-latest
     permissions:
       contents: write
