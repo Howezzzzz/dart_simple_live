@@ -2068,10 +2068,14 @@ mixin PlayerMixin {
     final armedAt = _vsrDeferPlayArmedAt;
     if (armedAt != null &&
         DateTime.now().difference(armedAt) >= vsrDeferPlaySettleMax) {
+      // R4 N10 族#4：门控放行观测（零行为）
+      _blTrace('fam4-settle-max', 'g$_vsrGateEpoch:max', '调度放开(上限 1200ms)');
       _releaseVsrDeferPlay('settle-max');
       return;
     }
     _vsrDeferPlaySettleTimer?.cancel();
+    // R4 N10 族#4：门控放行观测（零行为）
+    _blTrace('fam4-schedule', 'g$_vsrGateEpoch:settle', '已排定尾沿放开(500ms)');
     _vsrDeferPlaySettleTimer = Timer(vsrDeferPlaySettle, () {
       _releaseVsrDeferPlay('settled');
     });
@@ -2125,6 +2129,8 @@ mixin PlayerMixin {
     // 守卫①（await 之前）：挡掉「已被 disarm、又被新换源取代」的过期 release。
     if (epoch != _vsrGateEpoch) {
       Log.d('[VSR] 起播门控 release 作废（已有新换源）: $reason');
+      // R4 N10 族#4：门控放行观测（零行为；防御性哨兵站，源码上恒不命中）
+      _blTrace('fam4-void', 'g$_vsrGateEpoch:$reason:g1', '放行作废(守卫① epoch 变) reason=$reason');
       return;
     }
     // vsr-off 兜底摘链：保持「先摘链后放行」——先 play 会让摘链落在播放态、画面可见 restart。
@@ -2164,8 +2170,13 @@ mixin PlayerMixin {
     // 守卫②（摘链 await 之后）：期间可能被重武装取代。
     if (_playerDisposed || epoch != _vsrGateEpoch) {
       Log.d('[VSR] 门控 release 作废（摘链期间已被新换源取代）: $reason');
+      // R4 N10 族#4：门控放行观测（零行为）
+      _blTrace('fam4-void', 'g$_vsrGateEpoch:$reason:g2', '放行作废(守卫② 摘链期换源) reason=$reason');
       return;
     }
+    // R4 N10 族#4：门控放行观测（零行为）
+    _blTrace('fam4-release', 'g$_vsrGateEpoch:$reason',
+        '放行 reason=$reason playOnRelease=$playOnRelease mask=$toggleMaskOwned');
     // **先 play（非暂停态）再写链**——写链必须在暂停态之外，否则触发 refresh seek。
     // 整个「play + 写链」计入就绪门 busy（② 整改2）；`busy++` 必须在 play() **之前**：
     // 否则 playing 事件（置 _playIssued）可能先到，叠加已记的 restart → 就绪门在写链前就揭。
@@ -2192,6 +2203,9 @@ mixin PlayerMixin {
           // 预挂只在超时路径（P1-1）：拿不到源分辨率 → play 后预挂 2.0 兜底链（降级）。
           await _preHangFallbackChain();
         }
+      } else {
+        // R4 N10 族#4：放行后写链被代际复检掐掉（零行为）
+        _blTrace('fam4-skipwrite', 'g$_vsrGateEpoch:skip', '放行后写链跳过(epoch 变/disposed)');
       }
     } catch (e) {
       Log.d('[VSR] 门控写链失败: $e');
