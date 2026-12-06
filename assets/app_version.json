@@ -1,15 +1,12 @@
 {
-    "version": "1.08.99",
-    "version_num": 1008099,
-    "version_desc": "- 内部维护：**门控 / 遮罩观测补全** —— 为「起播就绪门控、换线路遮罩」的状态机补齐内部诊断日志（覆盖 7 个状态切换站点），行为不变（画质增强 VSR、音量均衡、沉浸式界面等定制全部原样保留）；用户无感\n- 请复测：进房起播、切换线路 / 出错重试、开关画质增强（VSR）、窗口尺寸 / 全屏切换后画面与面板正常",
+    "version": "1.08.100",
+    "version_num": 1008100,
+    "version_desc": "- 内部维护：**就绪门观测补全** —— 为「进房 / 换线路」就绪门（盖遮罩 + 静音到首帧真正就绪）的状态机补齐内部诊断日志（覆盖 7 个状态切换站点），并补齐「开关画质增强时兜底撤遮罩」一处诊断缺口；行为不变（画质增强 VSR、音量\n- 请复测：进房起播、切换线路 / 出错重试、开关画质增强（VSR）、窗口尺寸 / 全屏切换后画面与面板正常\n- 说明：**本版暂只提供 Windows 与安卓安装包**（其余平台构建临时关闭，需要时再开启）",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.99/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.99/Slive-1.08.99+1008099-windows-setup.exe",
-        "macos": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.99/simple_live_app-1.08.99+1008099-macos.dmg",
-        "linux": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.99/Slive-x86_64-linux.deb",
-        "linux_flatpak": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.99/Slive-x86_64.flatpak"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.100/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.100/Slive-1.08.100+1008100-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -17,10 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "e0a3ad66022675e572a09f4cb1fca8c74106d7dfce5f21e02a7606060e3b67f2",
-        "windows": "87f18bbcf39e5e0f613a3f21b8376db0d2922575a58ec8805005d0639bdd87d0",
-        "macos": "3819c31f065d451e00b1d44ab06bb66c9e403e5e9dfea04b0eda6120c66ffec6",
-        "linux": "016b0c32ee5024b330ac9ffa68b671cccc85ee468e64e2a7f5d9e6a6683502cd",
-        "linux_flatpak": "d5ac75fd0fb1ca055d28310c574cc725fe10e33a474db5246f8611fd45aaf3e9"
+        "android": "4e58c56d2ed1a24e59b2b92336a1b2fbf6a82d19ec5cd3ac51cdae5005f603f4",
+        "windows": "dd43ca9750e3955d9aec6e13ce90eff5fad4dc020443155afb55d38c977592df"
     }
 }
