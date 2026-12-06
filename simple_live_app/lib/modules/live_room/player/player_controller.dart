@@ -539,6 +539,11 @@ mixin PlayerMixin {
   /// ⚠ 必须在 `_armReadyGate` 内**无条件重置**（防上次换线路的 true 残留污染进房门）。
   bool _readyGateFromSwitch = false;
 
+  /// R4 N10 族#3：就绪门代际计数（**纯观测**，仅 `fam3-*` trace/sig 读，无任何决策读）。
+  /// 族#1/#2 复用既有 `_vsrGateEpoch`，但就绪门无对应 epoch（`_tlEpoch` 仅随 `_tlReset` 自增、
+  /// 换线路/jump 不自增），且 `_vsrGateEpoch` 由 toggle 段自增会与就绪门代际断裂 → 本族专用。
+  int _readyGateEpoch = 0;
+
   /// 在途管线写入计数（音量均衡队列 + VSR 裁切队列 + 放行点写链）。
   /// 注：放行点写链（② 改序后落在 play() **之后**）也计入——若不计入，就绪门会在
   /// 「play 已发 + restart 已见 + busy==0」时**提前解除**，随后写链的 VIDEO_RECONFIG 会让
@@ -569,11 +574,14 @@ mixin PlayerMixin {
 
   void _armReadyGate({bool fromSwitch = false}) {
     _readyPending = true;
+    _readyGateEpoch++; // R4 N10 族#3：就绪门代际（纯观测，仅 trace 读；须在 trace 之前）
     _playIssued = false;
     _readyRestartSeen = false;
     // 1.08.87（ISS-317）：**单一赋值点 + 无条件重置**（防代际残留污染后续进房门）。
     _readyGateFromSwitch = fromSwitch;
     showReadyMaskRx.value = true;
+    // R4 N10 族#3：就绪门观测（零行为）
+    _blTrace('fam3-arm', 'r$_readyGateEpoch', '武装就绪门 fromSwitch=$_readyGateFromSwitch');
     // 声音门（§8.2【硬】/§三 B1）：就绪前静音（用 mpv `mute` 属性，不动用户音量值），
     // 与遮罩淡出同一刻解除。VSR 关时 `open` 即 play:true，此门是唯一保证「就绪前不出声」的机制。
     _setGateMute(true);
@@ -598,6 +606,8 @@ mixin PlayerMixin {
       return;
     }
     _readyPending = false;
+    // R4 N10 族#3：就绪门观测（零行为）
+    _blTrace('fam3-finish', 'r$_readyGateEpoch:$reason', '解除就绪门 reason=$reason');
     _readyTimeoutTimer?.cancel();
     _readyTimeoutTimer = null;
     showReadyMaskRx.value = false;
@@ -609,6 +619,10 @@ mixin PlayerMixin {
   /// 任一前置条件变化后调用（restart 到达 / play 发出 / 写链完成）——
   /// 避开「restart 到时 busy>0 就永不复检」（复核 C：只能等 6s 超时且误报网络慢）。
   void _maybeFinishReadyGate() {
+    // R4 N10 族#3：就绪门观测（零行为）——入口无条件，同 sig 由 _blFlip 吞重
+    _blTrace('fam3-recheck',
+        'r$_readyGateEpoch:${_playIssued ? 1 : 0}${_readyRestartSeen ? 1 : 0}b$_pipelineBusy',
+        '复检 pending=1 play=$_playIssued restart=$_readyRestartSeen busy=$_pipelineBusy');
     if (readyGateCanFinish(
       pending: _readyPending,
       playIssued: _playIssued,
@@ -2039,6 +2053,8 @@ mixin PlayerMixin {
       if (_vsrToggleMaskOn) {
         _vsrToggleMaskOn = false;
         showReadyMaskRx.value = false;
+        // R4 N10 族#2 补：RISK-82 兜底 timer 撤遮罩观测（零行为）
+        _blTrace('fam2-release-mask', 'g$_vsrGateEpoch:fallback', '遮罩撤下(兜底 timer)');
       }
     });
   }
@@ -3145,6 +3161,8 @@ class PlayerController extends BaseController
         Log.d("Playing");
         // 就绪门前置：play 已发出（media_kit 在 play() 返回时即发 playing）
         _playIssued = true;
+        // R4 N10 族#3：就绪门观测（零行为）
+        _blTrace('fam3-play-issued', 'r$_readyGateEpoch:play', 'play 已发');
         _maybeFinishReadyGate();
         _tlMark('首帧/playing');
         final tlEpoch = _tlEpoch;
@@ -3230,6 +3248,8 @@ class PlayerController extends BaseController
         // 信号、只能干等 6s 超时）。「play 已发 + 无在途写入」仍由 readyGateCanFinish 强制，
         // 防「进房期热拨 VSR/seek 被误判就绪」的那道闸还在。
         _readyRestartSeen = true;
+        // R4 N10 族#3：就绪门观测（零行为）
+        _blTrace('fam3-restart-seen', 'r$_readyGateEpoch:restart', 'restart 完成(门控内)');
         // 1.08.87（ISS-317）：换线路（jump）路径 media_kit 的 playing 流**不重发 true** ⇒
         // `_playIssued` 恒 false ⇒ 就绪门只能等 6s 超时（真机 11:41:25→31 实证）。
         // 「restart 完成 ∧ 在播」为「play 已生效」的等价事实 → 窄口径补位（仅换线路门；
@@ -3241,6 +3261,8 @@ class PlayerController extends BaseController
           playing: player.state.playing,
         )) {
           _playIssued = true;
+          // R4 N10 族#3：就绪门观测（零行为）
+          _blTrace('fam3-backfill', 'r$_readyGateEpoch:backfill', 'play 补位(换线路)');
         }
         _maybeFinishReadyGate();
       }
@@ -3354,6 +3376,8 @@ class PlayerController extends BaseController
     _readyTimeoutTimer = null;
     _readyPending = false;
     showReadyMaskRx.value = false;
+    // R4 N10 族#3：就绪门观测（零行为）
+    _blTrace('fam3-reset', 'r$_readyGateEpoch:reset', '退房/换房 reset');
   }
 
   void mediaEnd() {
