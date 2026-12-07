@@ -1325,6 +1325,8 @@ mixin PlayerMixin {
     // 与本方案「真值优先」互斥；保留会让两套网格值交替）。
     _vsrTruthGrid = null;
     _vsrTruthKey = null;
+    // R4 N10 族#5：校正器写点观测（零行为）
+    _blTrace('fam5-fire', 'e$_vsrRepairEpoch:fire', '校正器触发(四门过)+真值网格作废');
     // v3.5 C1/C3（校正器降级为兜底）：四门通过 → **先「重放修因」**（应用级修因因 dw/dh 比
     // ≠ crop 目标而触发条件式重放），不再直接迁就 Rx。修因成功 → dw/dh 命中目标 → 门④/门③
     // 自关 → Rx 保持 967（房B 黑边由 crop 应用消除，而非靠迁就面板宽）；修因耗尽/超时 →
@@ -1334,6 +1336,8 @@ mixin PlayerMixin {
       // 修因不可用（无预算 / 链未挂 / 无目标）时直接兜底，防 pending 永挂（B-3 复核项）。
       if (_vsrRepairBudget > 0 && _rtxVsrChainApplied && _vsrDesiredCrop.isNotEmpty) {
         _vsrCorrectorFallbackPending = true;
+        // R4 N10 族#5：校正器写点观测（零行为）
+        _blTrace('fam5-pending', 'e$_vsrRepairEpoch:pending', '请求修因→挂兜底安全网');
         // v3.5i（ISS-311）：必须**先于** `_armVsrFallbackTimer()` 赋值——`vsrFallbackDue`
         // 用严格 `<`，晚赋值会让首次回调只剩毫秒余量（当场可复现）。
         _vsrCorrectorPendingAt = DateTime.now();
@@ -1353,6 +1357,8 @@ mixin PlayerMixin {
     } else {
       _vsrDisplayAspect = voRatio; // P1-2：同步实测比（W3/W4/W5 同值幂等）
       videoWidthRx.value = (curH * voRatio).round();
+      // R4 N10 族#5：校正器写点观测（零行为）
+      _blTrace('fam5-rat', 'e$_vsrRepairEpoch:rat', 'Rx 迁就(无 crop 目标) Rx=${videoWidthRx.value}x$curH');
       // 1.08.86：网格对同步写入（否则 W3/W4/W5 会经 `_panelAspectSize` 把它冲回 plan 网格）。
       _vsrDisplaySize = (videoWidthRx.value, curH);
       Log.d('[VSR] 房B 稳态校正器（无 crop 目标）：Rx=${curW}x$curH'
@@ -1612,6 +1618,8 @@ mixin PlayerMixin {
               token != _vsrCropRetryToken) return;
           await pp.setProperty('video-crop', '');
           await pp.setProperty('video-crop', crop);
+          // R4 N10 族#5：修因写点观测（零行为）
+          _blTrace('fam5-replay', 'e$epoch:replay', 'crop 修因重写');
         });
         // 冷却锚点已在 `_maybeRepairVsrCrop` 发起时置位（v3.5c 复核 B-3）。
       } catch (e) {
