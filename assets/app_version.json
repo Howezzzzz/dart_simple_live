@@ -1,12 +1,12 @@
 {
-    "version": "1.08.102",
-    "version_num": 1008102,
-    "version_desc": "- 内部维护：**校正器 / 修复观测补全** —— 为画面「校正器 / 修因」的写点面补齐内部诊断日志（校正器触发记账 + 真值网格作废、请求修因挂兜底、无裁剪目标时的面板宽迁就、裁剪修因重写，共 4 个站点），行为不变（画质增强 VSR\n- 请复测：进房起播、切换线路 / 出错重试、开关画质增强（VSR）、窗口尺寸 / 全屏切换后画面与面板正常\n- 说明：**本版仍只提供 Windows 与安卓安装包**（其余平台构建临时关闭）",
+    "version": "1.08.103",
+    "version_num": 1008103,
+    "version_desc": "- 上游同步：**抖音 API 同步** —— `getRequestHeaders` 支持 `search` 参数（抖音接口请求头补全）；撤回「无条件剔除原画」（恢复「原画」档，便于登录用户选到真 H.264 原画）\n- 上游同步：**Flutter SDK 3.47.9 → 3.50.2**（含 pubspec 依赖锁更新、各平台插件注册重排；`.fvmrc` 与 flatpak 清单一并同步到 3.50.2）\n- 请复测：抖音进房 / 播放 / 登录 / 关注 / 画质档（含「原画」）；其余平台常规进房、换线路\n- 说明：**本版仍只提供 Windows 与安卓安装包**（其余平台构建临时关闭）",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.102/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.102/Slive-1.08.102+1008102-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.103/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.103/Slive-1.08.103+1008103-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "dc5b2bf1a1dc921ad4bd6e689ffa1f036a505e9be7c4c6b8fa365db24f32809f",
-        "windows": "d4e67c408a6f14bbcd0a32cfb09dd1779097d2e7f1fb6d7f47f70047149719ed"
+        "android": "fceded07cb0e68df87fda7175e96eda609ed0d0bee65b9ec7f6bc65bb6654999",
+        "windows": "b1390b7908d62441aaa609151e605d21c493ad4733cc75b57dc9cf0305582aff"
     }
 }
