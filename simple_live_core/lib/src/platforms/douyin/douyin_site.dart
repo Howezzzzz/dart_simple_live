@@ -39,21 +39,22 @@ class DouyinSite implements LiveSite {
     "User-Agent": DouyinRequestParams.kDefaultUserAgent,
   };
 
-  Future<Map<String, dynamic>> getRequestHeaders() async {
+  Future<Map<String, dynamic>> getRequestHeaders({
+    bool search = false,
+  }) async {
     try {
-      if (_cookie.isNotEmpty && _cookie.contains('ttwid')) {
-        headers['cookie'] = _cookie;
-        return headers;
-      }
+      var resCookie = '';
       var head = await HttpClient.instance.head("https://live.douyin.com", header: headers);
       head.headers["set-cookie"]?.forEach((element) {
         var cookie = element.split(";")[0];
         if (cookie.contains("ttwid")) {
-          final newCookie = '$cookie; $_cookie';
-          headers['cookie'] = newCookie;
+          resCookie = cookie;
         }
       });
-      return headers;
+      if (search && _cookie.isNotEmpty) {
+        resCookie = '$resCookie; $_cookie';
+      }
+      return {...headers, 'cookie': resCookie};
     } catch (e) {
       CoreLog.error(e);
       return headers;
@@ -549,7 +550,8 @@ class DouyinSite implements LiveSite {
       //   }
     }
     // 2026-11-28 同步上游 ce6c0dc7：访客模式下剔除 fake「原画」
-    qualities.removeWhere((item) => item.quality == '原画');
+    // 2026-12-08 同步上游 f6037042：上游已撤该剔除（重新启用原画；原画为可播 H.264 档；真实 hvc1 原画另行处理）→ 本行随之注释
+    // qualities.removeWhere((item) => item.quality == '原画');
     qualities.sort((a, b) => b.sort.compareTo(a.sort));
     return qualities;
   }
@@ -598,7 +600,7 @@ class DouyinSite implements LiveSite {
       "webid": "7382872326016435738",
     });
     var requlestUrl = uri.toString();
-    var headResp = await getRequestHeaders();
+    var headResp = await getRequestHeaders(search: true);
     var dyCookie = headResp['cookie'];
     var result = await HttpClient.instance.getJson(
       requlestUrl,
