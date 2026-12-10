@@ -17,6 +17,12 @@ class WindowService extends GetxService implements WindowListener {
   bool isMaxAuto = false;
   bool isMaxState = false;
 
+  /// Windows 自绘标题栏：全屏 / 小窗时为 true（隐藏自绘栏）。
+  final RxBool titleBarHidden = false.obs;
+
+  /// 当前窗口是否最大化（自绘标题栏按钮图标用）。
+  final RxBool isWindowMaximized = false.obs;
+
   WindowService() {
     windowManager.addListener(this);
   }
@@ -38,6 +44,8 @@ class WindowService extends GetxService implements WindowListener {
       minimumSize: Size(320, 280), // 防止无脑小窗导致界面报错
       center: false,
       title: "Slive",
+      // 2026-12-10 Windows 无边框自绘标题栏（窗口融合）；非 Windows 保持原生。
+      titleBarStyle: Platform.isWindows ? TitleBarStyle.hidden : TitleBarStyle.normal,
     );
     await windowManager.waitUntilReadyToShow(windowOptions, () async {
       await windowManager.show();
@@ -87,6 +95,7 @@ class WindowService extends GetxService implements WindowListener {
 
   @override
   Future<void> onWindowMaximize() async {
+    isWindowMaximized.value = true;
     LocalStorageService.instance.setValue(LocalStorageService.kWindowWasMaximized, true);
     if (AppSettingsController.instance.windowMaxAuto.value) {
       AppSettingsController.instance.setWindowMaxState(true);
@@ -121,6 +130,7 @@ class WindowService extends GetxService implements WindowListener {
 
   @override
   Future<void> onWindowUnmaximize() async {
+    isWindowMaximized.value = false;
     LocalStorageService.instance.setValue(LocalStorageService.kWindowWasMaximized, false);
     AppSettingsController.instance.setWindowMaxState(false);
     await danmakuFontClamped();

@@ -2617,7 +2617,7 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
       smallWindowState.value = false; // no pip
       WindowService.instance.isPIP = smallWindowState.value;
       await windowManager.setFullScreen(true); // in full
-      await windowManager.setTitleBarStyle(TitleBarStyle.hidden); // no title
+      WindowService.instance.titleBarHidden.value = true; // 自绘标题栏隐藏（全屏）
       await WindowService.instance.danmakuFontClamped();
       await windowManager.setAlwaysOnTop(false);
     }
@@ -2642,7 +2642,7 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
       Log.d('last_window_size:${_lastWindowSize?.width}__${_lastWindowSize?.height}');
       Log.d('last_window_position:${_lastWindowPosition?.dx}__${_lastWindowPosition?.dy}');
       windowManager.setFullScreen(false);
-      windowManager.setTitleBarStyle(TitleBarStyle.normal);
+      WindowService.instance.titleBarHidden.value = false; // 自绘标题栏恢复
       await WindowService.instance.danmakuFontClamped();
     }
     fullScreenState.value = false;
@@ -2726,7 +2726,7 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
       _lastWindowPosition = await windowManager.getPosition();
       Log.d('last_window_size:${_lastWindowSize?.width}__${_lastWindowSize?.height}');
       Log.d('last_window_position:${_lastWindowPosition?.dx}__${_lastWindowPosition?.dy}');
-      windowManager.setTitleBarStyle(TitleBarStyle.hidden);
+      WindowService.instance.titleBarHidden.value = true; // 自绘标题栏隐藏（小窗）
       // 获取视频窗口大小
       var width = player.state.width ?? 16;
       var height = player.state.height ?? 9;
@@ -2753,7 +2753,7 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
       fullScreenState.value = false;
       smallWindowState.value = false;
       WindowService.instance.isPIP = smallWindowState.value;
-      windowManager.setTitleBarStyle(TitleBarStyle.normal);
+      WindowService.instance.titleBarHidden.value = false; // 自绘标题栏恢复
       windowManager.setSize(_lastWindowSize!);
       windowManager.setPosition(_lastWindowPosition!);
       windowManager.setAlwaysOnTop(false);
