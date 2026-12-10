@@ -45,6 +45,8 @@ import 'package:simple_live_app/widgets/status/app_loadding_widget.dart';
 import 'package:simple_live_core/simple_live_core.dart';
 import 'package:window_manager/window_manager.dart';
 
+import 'package:simple_live_app/widgets/custom_title_bar.dart';
+
 void main(List<String> arguments) async {
   final action = arguments.isEmpty ? null : arguments.first.toLowerCase();
   var path = (await getApplicationSupportDirectory()).path;
@@ -234,6 +236,10 @@ class MyApp extends StatelessWidget {
                             if (!Platform.isAndroid && !Platform.isIOS) {
                               if (await windowManager.isFullScreen()) {
                                 await windowManager.setFullScreen(false);
+                                // 侧键退出全屏：同步恢复自绘标题栏（与 ESC/exitFull 对齐，防状态失配）
+                                if (Platform.isWindows) {
+                                  WindowService.instance.titleBarHidden.value = false;
+                                }
                                 return;
                               }
                             }
@@ -265,7 +271,13 @@ class MyApp extends StatelessWidget {
                           }
                         }
                       },
-                      child: child!,
+                      child: Column(
+                        children: [
+                          // Windows：顶部自绘标题栏（无边框窗口融合）；其它平台无。
+                          if (Platform.isWindows) const CustomTitleBar(),
+                          Expanded(child: child!),
+                        ],
+                      ),
                     ),
                   ),
 
