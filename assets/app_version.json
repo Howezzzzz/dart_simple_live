@@ -1,12 +1,12 @@
 {
-    "version": "1.08.103",
-    "version_num": 1008103,
-    "version_desc": "- 上游同步：**抖音 API 同步** —— `getRequestHeaders` 支持 `search` 参数（抖音接口请求头补全）；撤回「无条件剔除原画」（恢复「原画」档，便于登录用户选到真 H.264 原画）\n- 上游同步：**Flutter SDK 3.47.9 → 3.50.2**（含 pubspec 依赖锁更新、各平台插件注册重排；`.fvmrc` 与 flatpak 清单一并同步到 3.50.2）\n- 请复测：抖音进房 / 播放 / 登录 / 关注 / 画质档（含「原画」）；其余平台常规进房、换线路\n- 说明：**本版仍只提供 Windows 与安卓安装包**（其余平台构建临时关闭）",
+    "version": "1.08.104",
+    "version_num": 1008104,
+    "version_desc": "- Windows：**窗口与标题栏融合** —— 去掉系统标题栏，改为顶部自绘标题栏（随主题配色）；支持拖拽窗口、双击最大化/还原、最小化/最大化/关闭，边缘八向缩放保留\n- 说明：**仅 Windows 生效**；其余平台保持原样\n- 说明：本版仍只提供 Windows 与安卓安装包（其余平台构建临时关闭）",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.103/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.103/Slive-1.08.103+1008103-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.104/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.104/Slive-1.08.104+1008104-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "fceded07cb0e68df87fda7175e96eda609ed0d0bee65b9ec7f6bc65bb6654999",
-        "windows": "b1390b7908d62441aaa609151e605d21c493ad4733cc75b57dc9cf0305582aff"
+        "android": "8979c3842e987cc28707ad2be8ff855da5034feda01813388c7e4aa53fb0a6f9",
+        "windows": "6c5a2fb53c2437fb39e2e7480a2a8802749245823c05676fe669b7216708707e"
     }
 }
