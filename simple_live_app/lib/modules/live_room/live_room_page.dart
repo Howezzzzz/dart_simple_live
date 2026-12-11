@@ -696,14 +696,22 @@ class LiveRoomPage extends GetView<LiveRoomController> {
                       icon: const Icon(Remix.file_copy_line),
                       label: const Text("复制链接"),
                     ),
-                        // 折叠/展开消息面板（上游 99c0db9；与 F11 同效）
+                        // 折叠/展开：桌面 = 窗口全屏 toggle（与 F11 / 底部「窗口全屏」统一）；移动端 = 折叠消息面板
                         Obx(
                           () => IconButton(
-                            tooltip: controller.showMessagePanel.value ? "收起面板" : "展开面板",
-                            icon: controller.showMessagePanel.value
-                                ? const Icon(Icons.chevron_right)
-                                : const Icon(Icons.chevron_left),
-                            onPressed: () => controller.setShowMessagePanel(),
+                            tooltip: (!Platform.isAndroid && !Platform.isIOS)
+                                ? (controller.windowFillState.value ? "退出窗口全屏" : "收起面板（窗口全屏）")
+                                : (controller.showMessagePanel.value ? "收起面板" : "展开面板"),
+                            icon: (Platform.isAndroid || Platform.isIOS)
+                                ? (controller.showMessagePanel.value
+                                    ? const Icon(Icons.chevron_right)
+                                    : const Icon(Icons.chevron_left))
+                                : (controller.windowFillState.value
+                                    ? const Icon(Icons.close_fullscreen)
+                                    : const Icon(Icons.open_in_full)),
+                            onPressed: () => (!Platform.isAndroid && !Platform.isIOS)
+                                ? controller.toggleWindowFill()
+                                : controller.setShowMessagePanel(),
                           ),
                         ),
             ],

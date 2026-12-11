@@ -18,6 +18,7 @@ import 'package:simple_live_app/services/follow_service.dart';
 import 'package:simple_live_app/widgets/desktop_refresh_button.dart';
 import 'package:simple_live_app/widgets/follow_user_item.dart';
 import 'package:window_manager/window_manager.dart';
+import 'package:simple_live_app/services/window_service.dart';
 
 Widget playerControls(
   VideoState videoState,
@@ -144,6 +145,8 @@ Widget buildFullControls(
                     onPressed: () {
                       if (controller.smallWindowState.value) {
                         controller.exitSmallWindow();
+                      } else if (controller.windowFillState.value && !controller.fullScreenState.value) {
+                        controller.exitWindowFill();
                       } else {
                         controller.exitFull();
                       }
@@ -217,6 +220,38 @@ Widget buildFullControls(
                       size: 24,
                     ),
                   ),
+                  // 窗口全屏态：最右端窗口按钮（最小化/最大化/关闭）——仅 Windows，且非系统全屏
+                  if (Platform.isWindows &&
+                      controller.windowFillState.value &&
+                      !controller.fullScreenState.value) ...[
+                    const SizedBox(width: 4),
+                    IconButton(
+                      onPressed: () => windowManager.minimize(),
+                      icon: const Icon(Icons.remove, color: Colors.white, size: 24),
+                    ),
+                    Obx(
+                      () => IconButton(
+                        onPressed: () async {
+                          if (await windowManager.isMaximized()) {
+                            await windowManager.unmaximize();
+                          } else {
+                            await windowManager.maximize();
+                          }
+                        },
+                        icon: Icon(
+                          WindowService.instance.isWindowMaximized.value
+                              ? Icons.filter_none
+                              : Icons.crop_square,
+                          color: Colors.white,
+                          size: 24,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => windowManager.close(),
+                      icon: const Icon(Icons.close, color: Colors.white, size: 24),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -612,9 +647,9 @@ Widget buildControls(
                   visible: !Platform.isAndroid && !Platform.isIOS,
                   child: IconButton(
                     onPressed: () {
-                      controller.enterWindowFill();
+                      controller.toggleWindowFill();
                     },
-                    tooltip: "窗口全屏",
+                    tooltip: controller.windowFillState.value ? "退出窗口全屏" : "窗口全屏",
                     icon: const Icon(
                       Icons.fit_screen,
                       color: Colors.white,

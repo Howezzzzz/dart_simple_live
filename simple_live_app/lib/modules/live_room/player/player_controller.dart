@@ -2599,6 +2599,8 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
 
   /// 进入全屏
   void enterFullScreen() async {
+    // 从「窗口全屏」进入系统全屏前，先退出窗口全屏（复原面板 + 清 windowFillState），防两态并存致双栏/面板不复原
+    if (windowFillState.value) exitWindowFill();
     fullScreenState.value = true;
     if (Platform.isAndroid || Platform.isIOS) {
       //全屏
@@ -2649,14 +2651,16 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
     //danmakuController?.clear();
   }
 
-  /// 进入窗口全屏：画面占满整个软件窗口（不改变系统级窗口状态，不动标题栏）
+  /// 进入窗口全屏：画面占满整个软件窗口（不改变系统级窗口状态；隐藏根层自绘标题栏→画面顶到最上）
   void enterWindowFill() {
     windowFillState.value = true;
+    WindowService.instance.titleBarHidden.value = true;
   }
 
   /// 退出窗口全屏
   void exitWindowFill() {
     windowFillState.value = false;
+    WindowService.instance.titleBarHidden.value = false;
   }
 
   Size? _lastWindowSize;
