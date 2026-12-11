@@ -255,7 +255,7 @@ class LiveRoomController extends PlayerController with WidgetsBindingObserver {
     );
     _hotkeyShowMessagePanel = HotKeyService.instance.register(
       HotKeyService.instance.hotkeyShowMessagePanel,
-      () => setShowMessagePanel(),
+      () => toggleWindowFill(),
     );
   }
 
@@ -285,6 +285,36 @@ class LiveRoomController extends PlayerController with WidgetsBindingObserver {
 
   void setShowMessagePanel() {
     showMessagePanel.value = !showMessagePanel.value;
+  }
+
+  /// 进入窗口全屏前的面板显隐（退出复原用；null = 当前不在「窗口全屏」）。
+  bool? _panelBeforeWindowFill;
+
+  /// 三触发统一（F11 / 收起面板 / 底部「窗口全屏」）：窗口全屏 toggle。
+  /// 进入 = 收面板 + 窗口全屏（父类置 titleBarHidden → 画面顶到最上）；
+  /// 退出 = 复原进入前面板态。
+  void toggleWindowFill() {
+    // 门控：仅「系统全屏 / 小窗」时忽略（不含 windowFillState 本身，便于 toggle 退出）
+    if (fullScreenState.value || smallWindowState.value) {
+      return;
+    }
+    if (windowFillState.value) {
+      exitWindowFill();
+    } else {
+      _panelBeforeWindowFill = showMessagePanel.value;
+      showMessagePanel.value = false;
+      enterWindowFill();
+    }
+  }
+
+  /// 收口：各旁路（fill 态 ESC / PopScope / 顶栏退出 / 返回箭头 / 双击进系统全屏）直调 exitWindowFill 时也能复原面板。
+  @override
+  void exitWindowFill() {
+    super.exitWindowFill();
+    if (_panelBeforeWindowFill != null) {
+      showMessagePanel.value = _panelBeforeWindowFill!;
+      _panelBeforeWindowFill = null;
+    }
   }
 
   void _initDanmakuMask() async {
