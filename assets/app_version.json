@@ -1,12 +1,12 @@
 {
-    "version": "1.08.105",
-    "version_num": 1008105,
-    "version_desc": "- Windows：**窗口全屏统一** —— F11 / 右下角「收起面板」/ 播放器底部「窗口全屏」三处统一为同一个「窗口全屏」开关；进入后**画面顶到最上（标题栏让位）**，画面顶栏最右端出现 最小化/最大化/关闭\n- Windows：退出窗口全屏（再次触发 / ESC / 返回 / 顶栏退出）自动**复原原面板显隐**\n- 说明：仅 Windows 生效；移动端「收起面板」保持原样；其余平台不变\n- 说明：本版仍只提供 Windows 与安卓安装包（其余平台构建临时关闭）",
+    "version": "1.08.106",
+    "version_num": 1008106,
+    "version_desc": "- build: bump Android libmpv to v4-loudnorm-v2 (fast-start, SHA-256 updated)\n- fix(win): 双击进系统全屏入口先退出窗口全屏 · L2\n- feat(win): Windows 无边框自绘标题栏（窗口融合）· L3\n- sync(upstream-20261208): 上游 dev 2 提交（douyin api sync + flutter 3.50.2）\n- release: 1.08.102 —— N10 族#5 校正器/修复 写点观测补全 + CHANGELOG；构建仍仅 Windows/Android（Howe 2026-12-07）\n- release: 1.08.101 —— N10 族#4 defer-play 起播门控放行观测补全 + CHANGELOG；构建仍仅 Windows/Android（Howe 2026-12-06）",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.105/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.105/Slive-1.08.105+1008105-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.106/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.106/Slive-1.08.106+1008106-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "d28330b154de099f377a66863eacf63d01d0e2f0d3a858ec538575d7e5ef4a15",
-        "windows": "a7e6875bb00d8c56cb7c42b5ef1fd985f4ea35e8bd200589b034e48560b69763"
+        "android": "64073ef092d096e65eb6b12625c4cc0830badf6817d646390bb4b83dd7258411",
+        "windows": "43e5a76b3c34d71fa3b10c98d7c2f123ab69bae66b6964b8db10440ba788e8ca"
     }
 }
