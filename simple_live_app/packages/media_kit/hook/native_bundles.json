@@ -2,29 +2,29 @@
   "schema": 1,
   "bundles": {
     "android_arm64": {
-      "url": "https://github.com/Howezzzzz/dart_simple_live/releases/download/libmpv-android-custom-v3/default-arm64-v8a.jar",
-      "sha256": "dad2d085111dc1fd07635b93434a680abe6be3cce5be9725278d2b9791df6ab1",
+      "url": "https://github.com/Howezzzzz/dart_simple_live/releases/download/libmpv-android-custom-v4-loudnorm-v2/default-arm64-v8a.jar",
+      "sha256": "6317924de2a6b9d68c960985b03b86f8a1985b48bac02f2014b41fc08dd9d603",
       "format": "zip",
       "root": "lib/arm64-v8a",
       "library": "libmpv.so"
     },
     "android_arm": {
-      "url": "https://github.com/Howezzzzz/dart_simple_live/releases/download/libmpv-android-custom-v3/default-armeabi-v7a.jar",
-      "sha256": "ebdca3875cb618e9d3e45b590bfe5c5611f4ce53af76710eae75967acf3608a8",
+      "url": "https://github.com/Howezzzzz/dart_simple_live/releases/download/libmpv-android-custom-v4-loudnorm-v2/default-armeabi-v7a.jar",
+      "sha256": "11655553392fb769034a48bb3692261d0c996e4e2c96d3d93b3d51fb421e4f3e",
       "format": "zip",
       "root": "lib/armeabi-v7a",
       "library": "libmpv.so"
     },
     "android_x64": {
-      "url": "https://github.com/Howezzzzz/dart_simple_live/releases/download/libmpv-android-custom-v3/default-x86_64.jar",
-      "sha256": "b4bdc45a29d530d1d4369fbff13f31104b86ec23aa503af95b1d24964dbfab48",
+      "url": "https://github.com/Howezzzzz/dart_simple_live/releases/download/libmpv-android-custom-v4-loudnorm-v2/default-x86_64.jar",
+      "sha256": "0b2bc63d165f4d889c828e3e463030b5cb25cc3d4fe4d45d9a368d59bbbe3694",
       "format": "zip",
       "root": "lib/x86_64",
       "library": "libmpv.so"
     },
     "android_ia32": {
-      "url": "https://github.com/Howezzzzz/dart_simple_live/releases/download/libmpv-android-custom-v3/default-x86.jar",
-      "sha256": "ad6f0d482df1595c741b0bceea9b2bf0ba53b009ec8f33d84527ccebc10d6057",
+      "url": "https://github.com/Howezzzzz/dart_simple_live/releases/download/libmpv-android-custom-v4-loudnorm-v2/default-x86.jar",
+      "sha256": "8819ea293ec3f041d07a2f3f7d417b86f400b234b0412be58ef10f6d154cd41c",
       "format": "zip",
       "root": "lib/x86",
       "library": "libmpv.so"
