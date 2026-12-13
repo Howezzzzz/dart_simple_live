@@ -1326,6 +1326,17 @@ class LiveRoomPage extends GetView<LiveRoomController> {
                 title: "自定义画面尺寸",
                 onTap: controller.showAspectRatioSheet,
               ),
+              Visibility(
+                visible: !Platform.isAndroid && !Platform.isIOS,
+                child: SettingsAction(
+                  title: "AB流(实验性)",
+                  subtitle: '开启双缓使用, 虎牙B流断流不可用',
+                  onTap: () async {
+                    await controller.setABStream();
+                  },
+                ),
+              ),
+
               AppStyle.divider,
               Obx(
                 () => SettingsSwitch(
