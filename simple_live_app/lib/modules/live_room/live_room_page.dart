@@ -1543,7 +1543,7 @@ class LiveRoomPage extends GetView<LiveRoomController> {
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
                 Get.back();
-                controller.openNaviteAPP();
+                controller.openNativeAPP();
               },
             ),
             ListTile(
