@@ -2657,6 +2657,10 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
       setPortraitOrientation();
     } else {
       // 退回原来的大小
+      // 上游 4d41c985 窗口 fix：从 normal->small->full->normal 恢复时记录最大化状态
+      if (!smallWindowState.value) {
+        windowMaxState.value = await windowManager.isMaximized();
+      }
       if (windowMaxState.value) await windowManager.maximize();
       if (_lastWindowSize != null) {
         await windowManager.setSize(_lastWindowSize!);
