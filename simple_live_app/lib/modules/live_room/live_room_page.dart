@@ -507,6 +507,7 @@ class LiveRoomPage extends GetView<LiveRoomController> {
                     });
                   }
                   return Stack(
+                    fit: StackFit.expand,
                     children: [
                       Row(
                         children: [
@@ -746,9 +747,12 @@ class LiveRoomPage extends GetView<LiveRoomController> {
       aspectRatio = aspectByUser;
     }
     // 视频区统一黑底：贴底后上方留黑边、居中/满屏模式的留白也都是黑（不再露页面背景）
+    // 2026-12-14：Flutter 3.50.3 下 Stack 默认 fit 会导致视频区在横屏/Expanded 内不被撑满，
+    // 显示为右侧大片灰底。显式 StackFit.expand 让视频层填满父约束。
     return Container(
       color: Colors.black,
       child: Stack(
+        fit: StackFit.expand,
         children: [
           _buildAlignedVideo(boxFit: boxFit, aspectRatio: aspectRatio),
           Obx(
