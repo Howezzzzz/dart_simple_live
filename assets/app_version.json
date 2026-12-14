@@ -1,12 +1,12 @@
 {
-    "version": "1.08.112",
-    "version_num": 1008112,
-    "version_desc": "- fix(android): 横屏平板视频区不撑满（Flutter 3.50.3 Stack fit 回归）\n- docs: 补全 CHANGELOG 1.08.28~1.08.41 + 1.08.106~1.08.110（共 19 个版本）\n- ci(win): ensure unzip in PATH before flutter-action (ISS-20261213)\n- fix(sync): exitFull 加 upstream 窗口 fix guard（4d41c985 smallWindowState）\n- fix(sync): openNaviteAPP -> openNativeAPP 对齐上游改名（CI analyze error）\n- sync(upstream): update simple_live_app/lib/modules/live_room/player/player_controls.dart from SlotSun/dev 4d41c985",
+    "version": "1.08.113",
+    "version_num": 1008113,
+    "version_desc": "- 实验：**安卓横屏平板进直播间，画面右侧被一层近不透明的灰白层盖住**（1.08.106 正常，1.08.110 起出现）——本版把 Flutter 渲染后端从 Vulkan 切到 OpenGLES（与播放器写入视频缓冲用的是同一套图形\n- 说明：仅安卓生效，Windows 不变；请复测**横屏进直播间画面是否完整**，并顺带看滚动 / 弹幕 / 全屏切换有无异常\n- 说明：这是实验版——有效则保留，无效则回滚",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.112/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.112/Slive-1.08.112+1008112-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.113/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.113/Slive-1.08.113+1008113-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "9b4271b1ce6fb0befd42eed5ea9e7c8f091ae794535bb4dcc9de138fdbe8b0d2",
-        "windows": "1851515314a21dccf76f12c0dc1156dd806dd05021896b966e5ac8a66ad844eb"
+        "android": "b8f74a55175e4a4bdfc9a1673cfaa205b565d4f0652eaaa94cd6ab634f0eeb12",
+        "windows": "fe5a7f850bbd0b048594cb668088cc30ea377d5f7e3f78d21adf4a9d0f8a4f68"
     }
 }
