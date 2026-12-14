@@ -1,12 +1,12 @@
 {
-    "version": "1.08.113",
-    "version_num": 1008113,
-    "version_desc": "- 实验：**安卓横屏平板进直播间，画面右侧被一层近不透明的灰白层盖住**（1.08.106 正常，1.08.110 起出现）——本版把 Flutter 渲染后端从 Vulkan 切到 OpenGLES（与播放器写入视频缓冲用的是同一套图形\n- 说明：仅安卓生效，Windows 不变；请复测**横屏进直播间画面是否完整**，并顺带看滚动 / 弹幕 / 全屏切换有无异常\n- 说明：这是实验版——有效则保留，无效则回滚",
+    "version": "1.08.114",
+    "version_num": 1008114,
+    "version_desc": "- 回退：**引擎与依赖整体退回 1.08.106 的已知正常状态**——Flutter 3.50.3 → 3.50.2，`pubspec.lock` 恢复为 1.08.106 那份（12-13 同步上游时锁文件被整体换成了更旧的版本），`\n- 撤回：1.08.113 的实验行（渲染后端切 OpenGLES）实测无效，已从安卓清单删除\n- 背景：安卓横屏平板进直播间画面右侧被一层近不透明灰盖住，1.08.106 正常、1.08.110 起出现；1.08.106 → 1.08.110 之间的差异只有引擎补丁版本与锁文件\n- 说明：这是定位用的对照版——请复测**横屏进直播间画面是否完整**",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.113/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.113/Slive-1.08.113+1008113-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.114/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.114/Slive-1.08.114+1008114-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "b8f74a55175e4a4bdfc9a1673cfaa205b565d4f0652eaaa94cd6ab634f0eeb12",
-        "windows": "fe5a7f850bbd0b048594cb668088cc30ea377d5f7e3f78d21adf4a9d0f8a4f68"
+        "android": "ed331343a89ecde7370fb3f82a7b16bbbe1c01521888308584281e3376b77347",
+        "windows": "dd955eae9d663c6039e16223bd0243b60c181720bfd9da283bb63db604943ef0"
     }
 }
