@@ -1,12 +1,12 @@
 {
-    "version": "1.08.114",
-    "version_num": 1008114,
-    "version_desc": "- 回退：**引擎与依赖整体退回 1.08.106 的已知正常状态**——Flutter 3.50.3 → 3.50.2，`pubspec.lock` 恢复为 1.08.106 那份（12-13 同步上游时锁文件被整体换成了更旧的版本），`\n- 撤回：1.08.113 的实验行（渲染后端切 OpenGLES）实测无效，已从安卓清单删除\n- 背景：安卓横屏平板进直播间画面右侧被一层近不透明灰盖住，1.08.106 正常、1.08.110 起出现；1.08.106 → 1.08.110 之间的差异只有引擎补丁版本与锁文件\n- 说明：这是定位用的对照版——请复测**横屏进直播间画面是否完整**",
+    "version": "1.08.115",
+    "version_num": 1008115,
+    "version_desc": "- 对照版：**直播间相关的四个 Dart 文件整体退回 1.08.106 的内容**（live_room_page / live_room_controller / player_controller / player_controls）\n- 背景：安卓横屏平板进直播间画面右侧被一层近不透明灰盖住——1.08.106 实测正常、1.08.110 起出现；两个安装包逐文件对比，引擎与全部原生库哈希一致，只有 Dart 编译产物不同\n- 说明：AB 流实验功能的界面与逻辑随之暂时退回（Windows 上暂不可用），定位后恢复；请复测**横屏进直播间画面是否完整**",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.114/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.114/Slive-1.08.114+1008114-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.115/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.115/Slive-1.08.115+1008115-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "ed331343a89ecde7370fb3f82a7b16bbbe1c01521888308584281e3376b77347",
-        "windows": "dd955eae9d663c6039e16223bd0243b60c181720bfd9da283bb63db604943ef0"
+        "android": "438460e60fa6b72b4992baddebc8c89bd4d0c9d1a52b30dc3d89cf753fa6c0e3",
+        "windows": "b2b6becde5f45a9451a487cc6f5eefd980d24dfa5763ec6db7a21be97e112cee"
     }
 }
