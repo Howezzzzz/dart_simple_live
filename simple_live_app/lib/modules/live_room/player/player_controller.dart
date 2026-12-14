@@ -2409,30 +2409,10 @@ mixin PlayerStateMixin on PlayerMixin {
   /// 是否为竖屏直播间
   var isVertical = false.obs;
 
-  /// 是否启用AB混合流
-  var abStreamState = false.obs;
-  RxDouble audioLag = 0.0.obs;
-
   Widget? danmakuView;
 
   var showQualites = false.obs;
   var showLines = false.obs;
-
-  Future<void> syncAudioDelay({bool tune = true, bool reset = false, double? userLag}) async {
-    var pp = player.platform as NativePlayer;
-    if (userLag != null) {
-      audioLag.value = userLag;
-      await pp.setProperty('audio-delay', '$userLag');
-      return;
-    }
-    const lagStep = 0.5;
-    if (reset) {
-      audioLag.value = 0.0;
-    } else {
-      audioLag.value += tune ? lagStep : -lagStep;
-    }
-    await pp.setProperty('audio-delay', '$audioLag');
-  }
 
   void setVideoState() async {
     showVideoState.value = !showVideoState.value;
@@ -2634,10 +2614,7 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
       // fix: pip->full->normal bug
       // 不再考虑从什么状态切换，逻辑混乱，而是确定窗口状态直接设置属性
       // 记忆进入全屏前的状态
-      if (!smallWindowState.value) {
-        // fix: pip->full->normal
-        windowMaxState.value = await windowManager.isMaximized();
-      }
+      windowMaxState.value = await windowManager.isMaximized();
       // 读取窗口大小
       smallWindowState.value = false; // no pip
       WindowService.instance.isPIP = smallWindowState.value;
@@ -2657,10 +2634,6 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
       setPortraitOrientation();
     } else {
       // 退回原来的大小
-      // 上游 4d41c985 窗口 fix：从 normal->small->full->normal 恢复时记录最大化状态
-      if (!smallWindowState.value) {
-        windowMaxState.value = await windowManager.isMaximized();
-      }
       if (windowMaxState.value) await windowManager.maximize();
       if (_lastWindowSize != null) {
         await windowManager.setSize(_lastWindowSize!);
