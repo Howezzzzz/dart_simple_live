@@ -587,6 +587,62 @@ Widget buildControls(
                     color: Colors.white,
                   ),
                 ),
+                // 2026-12-14 Howe：AB 流控件只在桌面端插入。安卓横屏平板实测：即使不可见，
+                // 这个 Obx+Visibility 留在底栏 Row 里也会让直播间画面右侧被一层近不透明灰盖住
+                // （1.08.110~117；去掉后恢复，见 1.08.118）。机理未查实，按实测处理。
+                if (!Platform.isAndroid && !Platform.isIOS)
+                  Obx(
+                    () => Visibility(
+                      visible: !Platform.isAndroid && !Platform.isIOS && controller.abStreamState.value,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            decoration: BoxDecoration(
+                              border: Border.all(color: Colors.white24, width: 1),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  onPressed: () => controller.syncAudioDelay(tune: false),
+                                  icon: Icon(Remix.arrow_left_s_line, size: 24, color: Colors.white),
+                                  visualDensity: VisualDensity.compact,
+                                ),
+                                Container(width: 1, height: 24, color: Colors.white24),
+                                IconButton(
+                                  onPressed: () => controller.syncAudioDelay(tune: true),
+                                  icon: Icon(Remix.arrow_right_s_line, size: 24, color: Colors.white),
+                                  visualDensity: VisualDensity.compact,
+                                ),
+                                Container(width: 1, height: 24, color: Colors.white24),
+                                IconButton(
+                                  onPressed: () => controller.syncAudioDelay(reset: true),
+                                  icon: Icon(Remix.loop_left_line, size: 20, color: Colors.white),
+                                  visualDensity: VisualDensity.compact,
+                                ),
+                              ],
+                            ),
+                          ),
+                          Positioned(
+                            left: 8,
+                            top: -6,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              color: Colors.transparent,
+                              child: Obx(
+                                () => Text(
+                                  'AB ${controller.audioLag.value}',
+                                  style: TextStyle(fontSize: 10, color: Colors.white70),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 const Expanded(child: Center()),
                 Visibility(
                   visible: !Platform.isAndroid && !Platform.isIOS,
