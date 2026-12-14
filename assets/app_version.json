@@ -1,12 +1,12 @@
 {
-    "version": "1.08.121",
-    "version_num": 1008121,
-    "version_desc": "- revert: 去掉 1.08.112 给 `live_room_page` 两个 `Stack` 加的 `StackFit.expand`（及当时的注释）——当时按\"Flutter 3.50.3 下视频区不撑满\"处理，后续二分已证实那\n- 两个 `Stack` 恢复为 1.08.106 及更早版本的默认 fit，不再强制子层撑满父约束；请复测**安卓横屏进直播间画面是否完整**、Windows 端播放与控制栏点击是否正常",
+    "version": "1.08.122",
+    "version_num": 1008122,
+    "version_desc": "- chore: `.fvmrc` 的 Flutter 版本 3.50.2 → **3.50.3**，与 `pubspec.yaml`、flatpak 清单对齐（1.08.120 升引擎时漏改；CI 读 `pubspec.yaml`，此前不\n- 无功能改动；Windows 端\"最大化→全屏→退出\"已实测恢复正常（退出全屏时重录最大化状态的那段代码保留）",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.121/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.121/Slive-1.08.121+1008121-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.122/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.122/Slive-1.08.122+1008122-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "c22ba86e2772d84dee878ac99fb5ce347bf43342199ff1275ccabac2825ab808",
-        "windows": "7ff6b72ac05ad88a91743e499ef9b79a0498b3e201e381bf95df09b1ea76272f"
+        "android": "da40ee1c2d88c2a924319482ef7b80671b0a27cfa296b8564d0f4127c6e7cbfe",
+        "windows": "bab51f7b81026b485790de37eeaa75da78b77dcb879b20e0b30615f3e807b31e"
     }
 }
