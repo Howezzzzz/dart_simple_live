@@ -396,6 +396,21 @@ jobs:
           }
           if (-not $ok) { Write-Host '::error::yq 安装失败（直下与 choco 均失败）'; exit 1 }
           yq --version
+      # 2026-12-13：flutter-action/setup.sh 在 windows-latest runner 上找不到 unzip，
+      # 导致 Windows 构建在 Setup Flutter 步失败（exit 127）。把 Git for Windows 自带的 unzip 加入 PATH。
+      - name: Ensure unzip in PATH
+        shell: pwsh
+        run: |
+          $gitUsrBin = "C:\Program Files\Git\usr\bin"
+          $unzip = Join-Path $gitUsrBin "unzip.exe"
+          if (Test-Path $unzip) {
+            $gitUsrBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+            Write-Host "Added Git unzip to PATH: $gitUsrBin"
+          } else {
+            Write-Host '::warning::Git unzip not found, try choco fallback'
+            choco install unzip -y --no-progress
+          }
+          Get-Command unzip -ErrorAction SilentlyContinue | Select-Object Source
       # 设置 Flutter 环境
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
