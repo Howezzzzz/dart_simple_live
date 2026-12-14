@@ -1,12 +1,12 @@
 {
-    "version": "1.08.110",
-    "version_num": 1008110,
-    "version_desc": "- ci(win): ensure unzip in PATH before flutter-action (ISS-20261213)\n- fix(sync): exitFull 加 upstream 窗口 fix guard（4d41c985 smallWindowState）\n- fix(sync): openNaviteAPP -> openNativeAPP 对齐上游改名（CI analyze error）\n- sync(upstream): update simple_live_app/lib/modules/live_room/player/player_controls.dart from SlotSun/dev 4d41c985\n- sync(upstream): update simple_live_app/lib/modules/live_room/player/player_controller.dart from SlotSun/dev 4d41c985\n- sync(upstream): update simple_live_app/lib/modules/live_room/live_room_page.dart from SlotSun/dev 4d41c985",
+    "version": "1.08.112",
+    "version_num": 1008112,
+    "version_desc": "- fix(android): 横屏平板视频区不撑满（Flutter 3.50.3 Stack fit 回归）\n- docs: 补全 CHANGELOG 1.08.28~1.08.41 + 1.08.106~1.08.110（共 19 个版本）\n- ci(win): ensure unzip in PATH before flutter-action (ISS-20261213)\n- fix(sync): exitFull 加 upstream 窗口 fix guard（4d41c985 smallWindowState）\n- fix(sync): openNaviteAPP -> openNativeAPP 对齐上游改名（CI analyze error）\n- sync(upstream): update simple_live_app/lib/modules/live_room/player/player_controls.dart from SlotSun/dev 4d41c985",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.110/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.110/Slive-1.08.110+1008110-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.112/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.112/Slive-1.08.112+1008112-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "929aca54c316bca60069faf550c1ed67ed8662fb295749da8b48a5313ba5d17b",
-        "windows": "9874483ad9ad30a44a3bc2022b32e0e1a5d35ba5e53ed9f53995bd3403e343cd"
+        "android": "9b4271b1ce6fb0befd42eed5ea9e7c8f091ae794535bb4dcc9de138fdbe8b0d2",
+        "windows": "1851515314a21dccf76f12c0dc1156dd806dd05021896b966e5ac8a66ad844eb"
     }
 }
