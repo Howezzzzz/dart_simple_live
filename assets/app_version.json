@@ -1,12 +1,12 @@
 {
-    "version": "1.08.116",
-    "version_num": 1008116,
-    "version_desc": "- fix(android): **横屏平板进直播间，画面右侧被一层近不透明灰盖住**（1.08.110 起，1.08.106 正常）——定位到上游同步进来的\"切房间时重置 AB 流音画同步\"：它每次切房间都在停止与重新起播之间无条件写一次\n- 恢复：1.08.115 对照时暂时退回的上游代码（AB 流实验功能的界面与逻辑、`openNativeAPP` 改名）重新带回；AB 流本身仍只在 Windows 桌面端显示\n- 定位依据：1.08.106 与 1.08.114 两个安装包的引擎与原生库哈希一致、仅 Dart 产物不同；1.08.115 把四个直播相关文件退回 1.08.106 后实测恢复正常\n- 说明：机理是\"去掉该调用即恢复\"的实测结论，尚未逐帧查实；本版请复测**横屏进直播间画面是否完整**、**切换几个不同直播间**后是否仍然正常",
+    "version": "1.08.117",
+    "version_num": 1008117,
+    "version_desc": "- 对照版（二分第 1 轮）：1.08.116 仍有遮罩，说明不是\"切房间时重置音画同步\"那一行。本版把 `live_room_page` / `live_room_controller` 两个文件退回 1.08.106，只带回上游的 `p\n- 说明：AB 流入口暂时不在\"更多设置\"里；这是定位用的中间版本，请复测**横屏进直播间画面是否完整**",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.116/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.116/Slive-1.08.116+1008116-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.117/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.117/Slive-1.08.117+1008117-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "ab9c454f4a23eae0b11256a890361f4c8532daeb8b15ac35fb4d10810016a564",
-        "windows": "12729bf04c58c5b33203df14da0ac25c315ba41214905928316f8f812421b7dc"
+        "android": "307d87976a05a25004bac4efda539120cb9faa3b20b9a81c85c2d01a5eaf5a92",
+        "windows": "d10ac192ba31d628840d08cbf42060722fb38d20978d12b62c929095488fc6eb"
     }
 }
