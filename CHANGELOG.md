@@ -5,7 +5,7 @@
 > 说明：本项目推送走 GitHub REST（**每次推送 = 1 个压缩提交**），远程历史不含逐条提交，
 > 故「更新了什么」**以本文件为准**（CI 找不到对应小节时才回退按提交生成，且最多 30 条）。
 
-## 1.08.111（2026-12-14）
+## 1.08.112（2026-12-14）
 - fix(android): 横屏/平板视频区不撑满（Flutter 3.50.3 下 Stack 默认 fit 导致 Expanded 内视频区按 intrinsic size 收缩、右侧露大片灰底）—— buildMediaPlayer / buildTabletUI 的 Stack 显式 StackFit.expand
 
 ## 1.08.110（2026-12-14）
