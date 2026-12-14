@@ -8,15 +8,6 @@
         android:name="io.flutter.embedding.android.EnableImpeller"
         android:value="false"
         />
-    <!-- 实验（2026-12-14，1.08.113）：安卓横屏平板进直播间画面被一层近不透明灰盖住（1.08.106 正常、
-         1.08.110 起=Flutter 3.50.3 起出现）。Flutter 3.41 起安卓强制 Impeller、3.44 起安卓 10+ 已无 Skia，
-         上面的 EnableImpeller=false 在这些系统上不生效，实际跑的是 Impeller Vulkan；而播放器（mpv）
-         是用 OpenGL ES 写入视频缓冲，再由 Flutter 采样。这里把 Impeller 后端切到 OpenGLES（与 mpv 同一
-         套 API）做对照实验；验证有效则保留，无效则回滚本行。 -->
-    <meta-data
-        android:name="io.flutter.embedding.android.ImpellerBackend"
-        android:value="opengles"
-        />
     <application
         android:label="Slive"
         android:name="${applicationName}"
