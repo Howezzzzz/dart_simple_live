@@ -1,12 +1,12 @@
 {
-    "version": "1.08.106",
-    "version_num": 1008106,
-    "version_desc": "- build: bump Android libmpv to v4-loudnorm-v2 (fast-start, SHA-256 updated)\n- fix(win): 双击进系统全屏入口先退出窗口全屏 · L2\n- feat(win): Windows 无边框自绘标题栏（窗口融合）· L3\n- sync(upstream-20261208): 上游 dev 2 提交（douyin api sync + flutter 3.50.2）\n- release: 1.08.102 —— N10 族#5 校正器/修复 写点观测补全 + CHANGELOG；构建仍仅 Windows/Android（Howe 2026-12-07）\n- release: 1.08.101 —— N10 族#4 defer-play 起播门控放行观测补全 + CHANGELOG；构建仍仅 Windows/Android（Howe 2026-12-06）",
+    "version": "1.08.110",
+    "version_num": 1008110,
+    "version_desc": "- ci(win): ensure unzip in PATH before flutter-action (ISS-20261213)\n- fix(sync): exitFull 加 upstream 窗口 fix guard（4d41c985 smallWindowState）\n- fix(sync): openNaviteAPP -> openNativeAPP 对齐上游改名（CI analyze error）\n- sync(upstream): update simple_live_app/lib/modules/live_room/player/player_controls.dart from SlotSun/dev 4d41c985\n- sync(upstream): update simple_live_app/lib/modules/live_room/player/player_controller.dart from SlotSun/dev 4d41c985\n- sync(upstream): update simple_live_app/lib/modules/live_room/live_room_page.dart from SlotSun/dev 4d41c985",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.106/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.106/Slive-1.08.106+1008106-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.110/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.110/Slive-1.08.110+1008110-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "64073ef092d096e65eb6b12625c4cc0830badf6817d646390bb4b83dd7258411",
-        "windows": "43e5a76b3c34d71fa3b10c98d7c2f123ab69bae66b6964b8db10440ba788e8ca"
+        "android": "929aca54c316bca60069faf550c1ed67ed8662fb295749da8b48a5313ba5d17b",
+        "windows": "9874483ad9ad30a44a3bc2022b32e0e1a5d35ba5e53ed9f53995bd3403e343cd"
     }
 }
