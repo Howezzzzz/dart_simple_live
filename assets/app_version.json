@@ -1,12 +1,12 @@
 {
-    "version": "1.08.122",
-    "version_num": 1008122,
-    "version_desc": "- chore: `.fvmrc` 的 Flutter 版本 3.50.2 → **3.50.3**，与 `pubspec.yaml`、flatpak 清单对齐（1.08.120 升引擎时漏改；CI 读 `pubspec.yaml`，此前不\n- 无功能改动；Windows 端\"最大化→全屏→退出\"已实测恢复正常（退出全屏时重录最大化状态的那段代码保留）",
+    "version": "1.08.123",
+    "version_num": 1008123,
+    "version_desc": "- fix(ab-stream): 修三个桌面实验功能小坑——`setABStream` 加 urls 空保护、`setABDanmaku` 替换前 stop 旧弹幕实例、`resetRoom` 关闭 AB 流时清掉 http header",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.122/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.122/Slive-1.08.122+1008122-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.123/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.123/Slive-1.08.123+1008123-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "da40ee1c2d88c2a924319482ef7b80671b0a27cfa296b8564d0f4127c6e7cbfe",
-        "windows": "bab51f7b81026b485790de37eeaa75da78b77dcb879b20e0b30615f3e807b31e"
+        "android": "310a02dcdc1fe26c7e0009ea9de1979d231416d25e2f2321fe9b1dac730ad392",
+        "windows": "2ffe99962522c27daa8d6663eb83c47c956ddeac50849096b452545de47db1de"
     }
 }
