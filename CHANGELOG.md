@@ -5,6 +5,9 @@
 > 说明：本项目推送走 GitHub REST（**每次推送 = 1 个压缩提交**），远程历史不含逐条提交，
 > 故「更新了什么」**以本文件为准**（CI 找不到对应小节时才回退按提交生成，且最多 30 条）。
 
+## 1.08.123（2026-12-15）
+- fix(ab-stream): 修三个桌面实验功能小坑——`setABStream` 加 urls 空保护、`setABDanmaku` 替换前 stop 旧弹幕实例、`resetRoom` 关闭 AB 流时清掉 http header 残留
+
 ## 1.08.122（2026-12-14）
 - chore: `.fvmrc` 的 Flutter 版本 3.50.2 → **3.50.3**，与 `pubspec.yaml`、flatpak 清单对齐（1.08.120 升引擎时漏改；CI 读 `pubspec.yaml`，此前不影响构建）
 - 无功能改动；Windows 端"最大化→全屏→退出"已实测恢复正常（退出全屏时重录最大化状态的那段代码保留）
