@@ -1654,9 +1654,13 @@ class LiveRoomController extends PlayerController with WidgetsBindingObserver {
         SmartDialog.showLoading(msg: "");
         var playUrl = await site.liveSite.getPlayUrls(detail: detail, quality: qualities.first);
         SmartDialog.dismiss(status: SmartStatus.loading);
+        if (playUrl.urls.isEmpty) {
+          SmartDialog.showToast("读取直链失败");
+          return;
+        }
         var pp = player.platform as NativePlayer;
         // https://mpv.io/manual/stable/#options-user-agent huya_need but not useful
-        if(playUrl.headers != null){
+        if (playUrl.headers != null) {
           for (final entry in playUrl.headers!.entries) {
             await pp.command([
               'change-list',
@@ -1687,6 +1691,8 @@ class LiveRoomController extends PlayerController with WidgetsBindingObserver {
 
   /// 使用b流的弹幕源
   void setABDanmaku({required Site site, required LiveRoomDetail detail}) {
+    // 替换前先停止旧的，避免多个弹幕实例同时运行
+    liveDanmaku.stop();
     liveDanmaku = site.liveSite.getDanmaku();
     rustDanmakuMask.reset();
     initDanmau();
@@ -1728,6 +1734,9 @@ class LiveRoomController extends PlayerController with WidgetsBindingObserver {
     // 重置AB同步
     // 2026-12-14 Howe：仅在 AB 流启用过才重置（与 1.08.116 相同，保留）。
     if (abStreamState.value) {
+      // 清掉 setABStream 时 append 的 http header（mpv change-list set 会替换整个列表）
+      var pp = player.platform as NativePlayer;
+      await pp.command(['change-list', 'http-header-fields', 'set', '']);
       await syncAudioDelay(reset: true);
       abStreamState.value = false;
     }
