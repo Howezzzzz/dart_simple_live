@@ -48,9 +48,11 @@ class PageGridView extends StatelessWidget {
           EasyRefresh(
             header: MaterialHeader(
               processedDuration: const Duration(milliseconds: 400),
+              backgroundColor: Colors.transparent,
             ),
             footer: MaterialFooter(
               processedDuration: const Duration(milliseconds: 400),
+              backgroundColor: Colors.transparent,
             ),
             scrollController: pageController.scrollController,
             controller: pageController.easyRefreshController,
