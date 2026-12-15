@@ -39,6 +39,9 @@ class FollowUserPage extends GetView<FollowUserController> {
     return Scaffold(
       appBar: AppBar(
         title: const Text("关注用户"),
+        // 关闭 Material 3 滚动变色效果，避免列表滚动时顶部 AppBar 颜色突兀变化
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         actions: [
           IconButton(
             icon: const Icon(Icons.sync),
