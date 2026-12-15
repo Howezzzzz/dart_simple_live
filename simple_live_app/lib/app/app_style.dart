@@ -25,6 +25,12 @@ class AppStyle {
       visualDensity: VisualDensity.standard,
       appBarTheme: AppBarTheme(
         //elevation: 0,
+        // 2026-12-15：Flutter 3.35+ 起 AppBar 在内容滚到其下方时会把背景切成
+        // colorScheme.surfaceContainer（观感像顶部突然变色/罩层）。显式钉死背景色
+        // + 关掉滚动 elevation 与 surfaceTint，恢复升级前的恒定底色。
+        backgroundColor: AppColors.lightColorScheme.surface,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
         centerTitle: true,
         titleTextStyle: TextStyle(
           fontFamily: fontFamily,
@@ -51,6 +57,10 @@ class AppStyle {
           ),
       appBarTheme: AppBarTheme(
         //elevation: 0,
+        // 2026-12-15：钉死 AppBar 背景色，消除滚动时顶部变色（同 light）
+        backgroundColor: AppColors.darkColorScheme.surface,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
 
         centerTitle: true,
         titleTextStyle: TextStyle(
