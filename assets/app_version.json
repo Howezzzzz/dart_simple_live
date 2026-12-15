@@ -1,12 +1,12 @@
 {
-    "version": "1.08.124",
-    "version_num": 1008124,
-    "version_desc": "- fix(ui): 下拉刷新指示器背景透明——消除关注面板下拉时顶部浅灰圆形背景，适配深色主题",
+    "version": "1.08.125",
+    "version_num": 1008125,
+    "version_desc": "- fix(ui): 关注页 AppBar 加 `scrolledUnderElevation: 0` + `surfaceTintColor: transparent`，关闭 Material 3 滚动变色效果——列表滚动时顶部 AppB\n- revert: 撤回 v1.08.124 的 PageGridView 刷新指示器背景透明修改（该修改与问题无关）",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.124/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.124/Slive-1.08.124+1008124-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.125/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.125/Slive-1.08.125+1008125-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "ec53f8672be7fc691719d7bf91568c7e766ee37b2aa9d4c08ad50bbc46a6a2d6",
-        "windows": "b3d39f7c34f125b09f1361b3573d9f75cbb64b8294e115b28448665359df5e14"
+        "android": "168cb6f0071825ca2a2d18d4bf2faf1e9b9f7225ea845ad4e0530fd818458076",
+        "windows": "e33b70ef1659ffcdee2872698eb07c4e2f5dda7c2a5ce5fddf4b2bad003b31c5"
     }
 }
