@@ -1,12 +1,12 @@
 {
-    "version": "1.08.123",
-    "version_num": 1008123,
-    "version_desc": "- fix(ab-stream): 修三个桌面实验功能小坑——`setABStream` 加 urls 空保护、`setABDanmaku` 替换前 stop 旧弹幕实例、`resetRoom` 关闭 AB 流时清掉 http header",
+    "version": "1.08.124",
+    "version_num": 1008124,
+    "version_desc": "- fix(ui): 下拉刷新指示器背景透明——消除关注面板下拉时顶部浅灰圆形背景，适配深色主题",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.123/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.123/Slive-1.08.123+1008123-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.124/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.124/Slive-1.08.124+1008124-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "310a02dcdc1fe26c7e0009ea9de1979d231416d25e2f2321fe9b1dac730ad392",
-        "windows": "2ffe99962522c27daa8d6663eb83c47c956ddeac50849096b452545de47db1de"
+        "android": "ec53f8672be7fc691719d7bf91568c7e766ee37b2aa9d4c08ad50bbc46a6a2d6",
+        "windows": "b3d39f7c34f125b09f1361b3573d9f75cbb64b8294e115b28448665359df5e14"
     }
 }
