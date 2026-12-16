@@ -5,6 +5,9 @@
 > 说明：本项目推送走 GitHub REST（**每次推送 = 1 个压缩提交**），远程历史不含逐条提交，
 > 故「更新了什么」**以本文件为准**（CI 找不到对应小节时才回退按提交生成，且最多 30 条）。
 
+## 1.08.126（2026-12-16）
+- fix(theme): 全局钉死 AppBar 背景色（`appBarTheme.backgroundColor = colorScheme.surface` + `surfaceTintColor: transparent` + `scrolledUnderElevation: 0`），修复 Flutter/material_ui 升级到 3.35+ 后「列表内容滚到 AppBar 下方时其底色由 surface 切到 surfaceContainer」导致的顶部颜色突变；关注用户页顶部滚动变色随之修复（影响所有页面 AppBar）
+
 ## 1.08.125（2026-12-15）
 - fix(ui): 关注页 AppBar 加 `scrolledUnderElevation: 0` + `surfaceTintColor: transparent`，关闭 Material 3 滚动变色效果——列表滚动时顶部 AppBar 不再颜色突变
 - revert: 撤回 v1.08.124 的 PageGridView 刷新指示器背景透明修改（该修改与问题无关）
