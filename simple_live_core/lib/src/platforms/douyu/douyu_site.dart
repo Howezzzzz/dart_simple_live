@@ -527,6 +527,12 @@ class DouyuSite implements LiveSite {
     }
     return items;
   }
+
+  @override
+  Future<List<LiveRoomItem>> getAccountLiveFollows({int followCount = 0}) {
+    // TODO: implement getAccountLiveFollows
+    throw UnimplementedError();
+  }
 }
 
 class DouyuPlayData {

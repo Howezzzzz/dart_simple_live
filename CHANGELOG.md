@@ -5,6 +5,11 @@
 > 说明：本项目推送走 GitHub REST（**每次推送 = 1 个压缩提交**），远程历史不含逐条提交，
 > 故「更新了什么」**以本文件为准**（CI 找不到对应小节时才回退按提交生成，且最多 30 条）。
 
+## 1.08.127（2026-12-17）
+- sync(upstream): 并入上游 3 笔——feat B站「更优解的风控规避策略」(#219)：新增账号关注列表 fast path，命中即免调房间详情、降低风控/请求量；fix 播放器 Obx 按钮布局导致的灰屏 (#220)
+- fix(follow): 本地适配 #219——命中 fast path 时**显式置空「开播时长」**（避免显示上一场陈旧时长；B站关注房源该列回退为「直播中」文案）；`accountLiveFollows` 每次拉取后 **clear**，避免多轮刷新累积导致旧数据覆盖新数据
+- 保留 fork 自有「从账号同步关注」(`getFollowedAnchors`) 能力，与上游新接口并存（本地「关注同步」不受影响）
+
 ## 1.08.126（2026-12-16）
 - fix(theme): 全局钉死 AppBar 背景色（`appBarTheme.backgroundColor = colorScheme.surface` + `surfaceTintColor: transparent` + `scrolledUnderElevation: 0`），修复 Flutter/material_ui 升级到 3.35+ 后「列表内容滚到 AppBar 下方时其底色由 surface 切到 surfaceContainer」导致的顶部颜色突变；关注用户页顶部滚动变色随之修复（影响所有页面 AppBar）
 

@@ -320,4 +320,10 @@ class TwitchSite implements LiveSite {
     // TODO: implement getQRPollResult
     throw UnimplementedError();
   }
+
+  @override
+  Future<List<LiveRoomItem>> getAccountLiveFollows({int followCount = 0}) {
+    // TODO: implement getAccountLiveFollows
+    throw UnimplementedError();
+  }
 }

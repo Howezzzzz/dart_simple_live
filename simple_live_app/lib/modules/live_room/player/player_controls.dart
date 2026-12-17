@@ -590,10 +590,11 @@ Widget buildControls(
                 // 2026-12-14 Howe：AB 流控件只在桌面端插入。安卓横屏平板实测：即使不可见，
                 // 这个 Obx+Visibility 留在底栏 Row 里也会让直播间画面右侧被一层近不透明灰盖住
                 // （1.08.110~117；去掉后恢复，见 1.08.118）。机理未查实，按实测处理。
+                // 2026-12-17 上游 #220 独立给出同款修法（把平台门控提到 Obx 外层），与我方案等价。
                 if (!Platform.isAndroid && !Platform.isIOS)
                   Obx(
                     () => Visibility(
-                      visible: !Platform.isAndroid && !Platform.isIOS && controller.abStreamState.value,
+                      visible: controller.abStreamState.value,
                       child: Stack(
                         clipBehavior: Clip.none,
                         children: [
