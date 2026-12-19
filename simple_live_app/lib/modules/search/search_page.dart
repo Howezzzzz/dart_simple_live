@@ -4,6 +4,7 @@ import 'package:simple_live_app/app/app_style.dart';
 import 'package:simple_live_app/app/sites.dart';
 import 'package:simple_live_app/modules/search/search_controller.dart';
 import 'package:simple_live_app/modules/search/search_list_view.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class SearchPage extends GetView<AppSearchController> {
   const SearchPage({super.key});
@@ -11,7 +12,7 @@ class SearchPage extends GetView<AppSearchController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: PixelShiftBar(child: AppBar(
         automaticallyImplyLeading: false,
         title: TextField(
           controller: controller.searchController,
@@ -86,7 +87,7 @@ class SearchPage extends GetView<AppSearchController> {
           isScrollable: true,
           indicatorSize: TabBarIndicatorSize.label,
         ),
-      ),
+      )),
       body: TabBarView(
         physics: const NeverScrollableScrollPhysics(),
         controller: controller.tabController,

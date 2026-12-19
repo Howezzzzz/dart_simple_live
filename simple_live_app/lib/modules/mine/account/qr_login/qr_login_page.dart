@@ -4,6 +4,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:simple_live_app/app/app_style.dart';
 import 'package:simple_live_app/modules/mine/account/qr_login/qr_login_controller.dart';
 import 'package:simple_live_core/simple_live_core.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class QRLoginPage extends GetView<QRLoginController> {
   const QRLoginPage({super.key});
@@ -11,7 +12,7 @@ class QRLoginPage extends GetView<QRLoginController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("${controller.site.name}账号登录")),
+      appBar: PixelShiftBar(child: AppBar(title: Text("${controller.site.name}账号登录"))),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisAlignment: MainAxisAlignment.center,

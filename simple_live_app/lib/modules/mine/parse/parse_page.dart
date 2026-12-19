@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:simple_live_app/app/app_style.dart';
 import 'package:simple_live_app/modules/mine/parse/parse_controller.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class ParsePage extends GetView<ParseController> {
   const ParsePage({super.key});
@@ -10,9 +11,9 @@ class ParsePage extends GetView<ParseController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: PixelShiftBar(child: AppBar(
         title: const Text("链接解析"),
-      ),
+      )),
       body: ListView(
         padding: AppStyle.edgeInsetsA12,
         children: [

@@ -5,6 +5,7 @@ import 'package:simple_live_app/app/app_style.dart';
 import 'package:simple_live_app/app/constant.dart';
 import 'package:simple_live_app/modules/sync/local_sync/device/sync_device_controller.dart';
 import 'package:simple_live_app/widgets/settings/settings_card.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class SyncDevicePage extends GetView<SyncDeviceController> {
   const SyncDevicePage({super.key});
@@ -12,9 +13,9 @@ class SyncDevicePage extends GetView<SyncDeviceController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: PixelShiftBar(child: AppBar(
         title: const Text("同步"),
-      ),
+      )),
       body: ListView(
         padding: AppStyle.edgeInsetsA12.copyWith(top: 0),
         children: [

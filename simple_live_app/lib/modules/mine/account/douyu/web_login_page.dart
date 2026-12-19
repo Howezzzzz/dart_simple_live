@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:get/get.dart';
 import 'package:simple_live_app/modules/mine/account/douyu/web_login_controller.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 /// 斗鱼账号登录（应用内网页登录）
 class DouyuWebLoginPage extends GetView<DouyuWebLoginController> {
@@ -12,9 +13,9 @@ class DouyuWebLoginPage extends GetView<DouyuWebLoginController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: PixelShiftBar(child: AppBar(
         title: const Text("斗鱼账号登录"),
-      ),
+      )),
       body: InAppWebView(
         onWebViewCreated: controller.onWebViewCreated,
         onLoadStop: controller.onLoadStop,

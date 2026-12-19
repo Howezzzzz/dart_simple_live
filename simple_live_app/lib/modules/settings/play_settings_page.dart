@@ -8,6 +8,7 @@ import 'package:simple_live_app/widgets/settings/settings_card.dart';
 import 'package:simple_live_app/widgets/settings/settings_menu.dart';
 import 'package:simple_live_app/widgets/settings/settings_number.dart';
 import 'package:simple_live_app/widgets/settings/settings_switch.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class PlaySettingsPage extends GetView<AppSettingsController> {
   const PlaySettingsPage({super.key});
@@ -15,9 +16,9 @@ class PlaySettingsPage extends GetView<AppSettingsController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: PixelShiftBar(child: AppBar(
         title: const Text("直播间设置"),
-      ),
+      )),
       body: ListView(
         padding: AppStyle.edgeInsetsA12,
         children: [

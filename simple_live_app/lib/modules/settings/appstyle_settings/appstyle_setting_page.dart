@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:simple_live_app/app/app_style.dart';
 import 'package:simple_live_app/app/constant.dart';
+import 'package:simple_live_app/app/controller/app_settings_controller.dart';
 import 'package:simple_live_app/modules/settings/appstyle_settings/appstyle_setting_contorller.dart';
 import 'package:simple_live_app/widgets/settings/settings_card.dart';
 import 'package:simple_live_app/widgets/settings/settings_menu.dart';
 import 'package:simple_live_app/widgets/settings/settings_switch.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class AppStyleSettingPage extends GetView<AppStyleSettingController> {
   const AppStyleSettingPage({super.key});
@@ -51,9 +53,9 @@ class AppStyleSettingPage extends GetView<AppStyleSettingController> {
       child: _CancelOnDispose(
         onDispose: controller.cancelFontDownload,
         child: Scaffold(
-          appBar: AppBar(
+          appBar: PixelShiftBar(child: AppBar(
             title: const Text("外观设置"),
-          ),
+          )),
           body: ListView(
             padding: AppStyle.edgeInsetsA12,
             children: [
@@ -116,6 +118,13 @@ class AppStyleSettingPage extends GetView<AppStyleSettingController> {
                   () => Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      SettingsSwitch(
+                        title: "防烧屏位移",
+                        subtitle: "OLED 屏幕建议开启；每 4 分钟微移常驻界面，延缓烧屏",
+                        value: AppSettingsController.instance.pixelShiftEnable.value,
+                        onChanged: (e) => AppSettingsController.instance.setPixelShiftEnable(e),
+                      ),
+                      AppStyle.divider,
                       SettingsSwitch(
                         value: controller.isDynamic.value,
                         title: "动态取色",

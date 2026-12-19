@@ -13,6 +13,7 @@ import 'package:simple_live_app/widgets/settings/settings_menu.dart';
 import 'package:simple_live_app/widgets/settings/settings_menu_check.dart';
 import 'package:simple_live_app/widgets/settings/settings_number.dart';
 import 'package:simple_live_app/widgets/settings/settings_switch.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class FollowSettingsPage extends GetView<FollowAppSettingsController> {
   const FollowSettingsPage({super.key});
@@ -20,9 +21,9 @@ class FollowSettingsPage extends GetView<FollowAppSettingsController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: PixelShiftBar(child: AppBar(
         title: const Text("关注设置"),
-      ),
+      )),
       body: ListView(
         padding: AppStyle.edgeInsetsA12,
         children: [

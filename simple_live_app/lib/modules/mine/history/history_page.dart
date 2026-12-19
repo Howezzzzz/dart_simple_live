@@ -7,6 +7,7 @@ import 'package:simple_live_app/modules/mine/history/history_controller.dart';
 import 'package:simple_live_app/routes/app_navigation.dart';
 import 'package:simple_live_app/widgets/net_image.dart';
 import 'package:simple_live_app/widgets/page_grid_view.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class HistoryPage extends GetView<HistoryController> {
   const HistoryPage({super.key});
@@ -16,7 +17,7 @@ class HistoryPage extends GetView<HistoryController> {
     var rowCount = MediaQuery.of(context).size.width ~/ 500;
     if (rowCount < 1) rowCount = 1;
     return Scaffold(
-      appBar: AppBar(
+      appBar: PixelShiftBar(child: AppBar(
         title: const Text("观看记录"),
         actions: [
           TextButton.icon(
@@ -25,7 +26,7 @@ class HistoryPage extends GetView<HistoryController> {
             label: const Text("清空"),
           ),
         ],
-      ),
+      )),
       body: PageGridView(
         crossAxisSpacing: 12,
         crossAxisCount: rowCount,

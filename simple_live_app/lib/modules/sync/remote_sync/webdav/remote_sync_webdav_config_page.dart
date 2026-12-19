@@ -6,6 +6,7 @@ import 'package:simple_live_app/app/app_style.dart';
 import 'package:simple_live_app/app/utils.dart';
 import 'package:simple_live_app/modules/sync/remote_sync/webdav/remote_sync_webdav_controller.dart';
 import 'package:simple_live_app/widgets/none_border_circular_textfield.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class RemoteSyncWebDAVConfigPage extends StatefulWidget {
   const RemoteSyncWebDAVConfigPage({super.key});
@@ -38,7 +39,7 @@ class _RemoteSyncWebDAVConfigPageState extends State<RemoteSyncWebDAVConfigPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: PixelShiftBar(child: AppBar(
         title: const Text("WebDAV账号配置"),
         centerTitle: true,
         actions: [
@@ -64,7 +65,7 @@ class _RemoteSyncWebDAVConfigPageState extends State<RemoteSyncWebDAVConfigPage>
             },
           ),
         ],
-      ),
+      )),
       body: GetX<RemoteSyncWebDAVController>(
         builder: (controller) {
           return SingleChildScrollView(

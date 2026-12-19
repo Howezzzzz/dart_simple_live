@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:simple_live_app/app/app_style.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 import 'indexed_controller.dart';
 
@@ -9,6 +10,7 @@ class IndexedPage extends GetView<IndexedController> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return OrientationBuilder(
       builder: (context, orientation) {
         return Scaffold(
@@ -16,20 +18,26 @@ class IndexedPage extends GetView<IndexedController> {
             children: [
               Visibility(
                 visible: orientation == Orientation.landscape,
-                child: Obx(
-                  () => NavigationRail(
-                    selectedIndex: controller.index.value,
-                    onDestinationSelected: controller.setIndex,
-                    labelType: NavigationRailLabelType.none,
-                    destinations: controller.items
-                        .map(
-                          (item) => NavigationRailDestination(
-                            icon: Icon(item.iconData),
-                            label: Text(item.title),
-                            padding: AppStyle.edgeInsetsV8,
-                          ),
-                        )
-                        .toList(),
+                // 防烧屏位移：常驻侧栏包 PixelShift；外层同底色容器防 3px 露缝
+                child: Container(
+                  color: cs.surface,
+                  child: PixelShift(
+                    child: Obx(
+                      () => NavigationRail(
+                        selectedIndex: controller.index.value,
+                        onDestinationSelected: controller.setIndex,
+                        labelType: NavigationRailLabelType.none,
+                        destinations: controller.items
+                            .map(
+                              (item) => NavigationRailDestination(
+                                icon: Icon(item.iconData),
+                                label: Text(item.title),
+                                padding: AppStyle.edgeInsetsV8,
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -57,20 +65,27 @@ class IndexedPage extends GetView<IndexedController> {
           ),
           bottomNavigationBar: Visibility(
             visible: orientation == Orientation.portrait,
-            child: Obx(
-              () => NavigationBar(
-                selectedIndex: controller.index.value,
-                onDestinationSelected: controller.setIndex,
-                height: 56,
-                labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
-                destinations: controller.items
-                    .map(
-                      (item) => NavigationDestination(
-                        icon: Icon(item.iconData),
-                        label: item.title,
-                      ),
-                    )
-                    .toList(),
+            // 防烧屏位移：常驻底栏包 PixelShift；外层同底色容器（NavigationBar 默认背景
+            // 为 surfaceContainer）防 3px 位移露缝。
+            child: Container(
+              color: cs.surfaceContainer,
+              child: PixelShift(
+                child: Obx(
+                  () => NavigationBar(
+                    selectedIndex: controller.index.value,
+                    onDestinationSelected: controller.setIndex,
+                    height: 56,
+                    labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+                    destinations: controller.items
+                        .map(
+                          (item) => NavigationDestination(
+                            icon: Icon(item.iconData),
+                            label: item.title,
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ),
               ),
             ),
           ),

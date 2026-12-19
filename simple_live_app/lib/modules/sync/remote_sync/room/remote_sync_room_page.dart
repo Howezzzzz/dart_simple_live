@@ -6,6 +6,7 @@ import 'package:simple_live_app/app/utils.dart';
 import 'package:simple_live_app/modules/sync/remote_sync/room/remote_sync_room_controller.dart';
 import 'package:simple_live_app/services/signalr_service.dart';
 import 'package:simple_live_app/widgets/settings/settings_card.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class RemoteSyncRoomPage extends GetView<RemoteSyncRoomController> {
   const RemoteSyncRoomPage({super.key});
@@ -13,7 +14,7 @@ class RemoteSyncRoomPage extends GetView<RemoteSyncRoomController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: PixelShiftBar(child: AppBar(
         title: const Text("数据同步"),
         actions: [
           Padding(
@@ -88,7 +89,7 @@ class RemoteSyncRoomPage extends GetView<RemoteSyncRoomController> {
             ),
           ),
         ],
-      ),
+      )),
       body: ListView(
         padding: AppStyle.edgeInsetsA12.copyWith(top: 0),
         children: [

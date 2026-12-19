@@ -6,6 +6,7 @@ import 'package:simple_live_app/modules/category/detail/category_detail_controll
 import 'package:simple_live_app/widgets/keep_alive_wrapper.dart';
 import 'package:simple_live_app/widgets/live_room_card.dart';
 import 'package:simple_live_app/widgets/page_grid_view.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class CategoryDetailPage extends GetView<CategoryDetailController> {
   const CategoryDetailPage({super.key});
@@ -17,9 +18,9 @@ class CategoryDetailPage extends GetView<CategoryDetailController> {
       c = 2;
     }
     return Scaffold(
-      appBar: AppBar(
+      appBar: PixelShiftBar(child: AppBar(
         title: Text(controller.subCategory.name),
-      ),
+      )),
       body: KeepAliveWrapper(
         child: PageGridView(
           pageController: controller,

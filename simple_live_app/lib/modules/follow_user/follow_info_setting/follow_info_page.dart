@@ -7,6 +7,7 @@ import 'package:simple_live_app/app/utils.dart';
 import 'package:simple_live_app/modules/follow_user/follow_info_setting/follow_info_controller.dart';
 import 'package:simple_live_app/widgets/settings/settings_action.dart';
 import 'package:simple_live_app/widgets/settings/settings_menu.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class FollowInfoPage extends GetView<FollowInfoController> {
   const FollowInfoPage({super.key});
@@ -15,7 +16,7 @@ class FollowInfoPage extends GetView<FollowInfoController> {
   Widget build(BuildContext context) {
     final site = Sites.allSites[controller.followUser.value!.siteId]!;
     return Scaffold(
-      appBar: AppBar(
+      appBar: PixelShiftBar(child: AppBar(
         title: const Text("关注信息设置"),
         actions: [
           Obx(
@@ -38,7 +39,7 @@ class FollowInfoPage extends GetView<FollowInfoController> {
                   ),
           ),
         ],
-      ),
+      )),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

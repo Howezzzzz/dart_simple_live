@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:simple_live_app/app/app_style.dart';
 import 'package:simple_live_app/app/log.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class DebugLogPage extends StatelessWidget {
   const DebugLogPage({super.key});
@@ -13,7 +14,7 @@ class DebugLogPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: PixelShiftBar(child: AppBar(
         title: const Text("Log"),
         actions: [
           IconButton(
@@ -33,7 +34,7 @@ class DebugLogPage extends StatelessWidget {
             icon: const Icon(Icons.clear_all),
           ),
         ],
-      ),
+      )),
       body: Obx(
         () => ListView.separated(
           itemCount: Log.debugLogs.length,

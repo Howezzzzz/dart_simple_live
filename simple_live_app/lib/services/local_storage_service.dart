@@ -32,6 +32,9 @@ class LocalStorageService extends GetxService {
   /// * [2] 深色模式
   static const String kThemeMode = "ThemeMode";
 
+  /// 防烧屏位移开关（默认关）
+  static const String kPixelShiftEnable = "kPixelShiftEnable";
+
   /// DEBUG模式
   static const String kDebugModeKey = "DebugMode";
 

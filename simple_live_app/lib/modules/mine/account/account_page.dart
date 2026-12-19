@@ -6,6 +6,7 @@ import 'package:simple_live_app/app/utils.dart';
 import 'package:simple_live_app/modules/mine/account/account_controller.dart';
 import 'package:simple_live_app/services/platform_service.dart';
 import 'package:simple_live_app/widgets/site_setting_card.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class AccountPage extends GetView<AccountController> {
   const AccountPage({super.key});
@@ -13,9 +14,9 @@ class AccountPage extends GetView<AccountController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: PixelShiftBar(child: AppBar(
         title: const Text("平台配置"),
-      ),
+      )),
       body: Obx(
         () => ListView(
           children: [

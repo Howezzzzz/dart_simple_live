@@ -4,6 +4,7 @@ import 'package:remixicon/remixicon.dart';
 import 'package:simple_live_app/app/app_style.dart';
 import 'package:simple_live_app/routes/route_path.dart';
 import 'package:simple_live_app/widgets/settings/settings_card.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class SyncPage extends StatelessWidget {
   const SyncPage({super.key});
@@ -11,7 +12,7 @@ class SyncPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: PixelShiftBar(child: AppBar(
         title: const Text("数据同步"),
         actions: [
           Visibility(
@@ -33,7 +34,7 @@ class SyncPage extends StatelessWidget {
             ),
           ),
         ],
-      ),
+      )),
       body: ListView(
         padding: AppStyle.edgeInsetsA12,
         children: [

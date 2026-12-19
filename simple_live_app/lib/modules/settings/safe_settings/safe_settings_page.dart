@@ -8,6 +8,7 @@ import 'package:simple_live_app/modules/settings/safe_settings/safe_settings_con
 import 'package:simple_live_app/widgets/settings/settings_action.dart';
 import 'package:simple_live_app/widgets/settings/settings_card.dart';
 import 'package:simple_live_app/widgets/settings/settings_switch.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class SafeSettingPage extends GetView<SafeSettingsController> {
   const SafeSettingPage({super.key});
@@ -15,7 +16,7 @@ class SafeSettingPage extends GetView<SafeSettingsController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: PixelShiftBar(child: AppBar(
         title: const Text("数据安全设置"),
         centerTitle: true,
         actions: [
@@ -41,7 +42,7 @@ class SafeSettingPage extends GetView<SafeSettingsController> {
             },
           ),
         ],
-      ),
+      )),
       body: ListView(
         padding: AppStyle.edgeInsetsA12,
         children: [

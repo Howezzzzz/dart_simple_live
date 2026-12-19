@@ -20,6 +20,7 @@ import 'package:simple_live_app/app/event_bus.dart';
 import 'package:simple_live_app/app/log.dart';
 import 'package:simple_live_app/app/utils.dart';
 import 'package:simple_live_app/app/utils/listen_fourth_button.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 import 'package:simple_live_app/firebase_options.dart';
 import 'package:simple_live_app/hive_registrar.g.dart';
 import 'package:simple_live_app/modules/other/debug_log_page.dart';
@@ -115,6 +116,10 @@ Future initServices() async {
   await Get.put(DBService()).init();
   //初始化设置控制器
   await Get.put(AppSettingsController()).init();
+  // 防烧屏位移：启动全局 ticker，并随设置项即时开关（单一时间源，见 utils/pixel_shift.dart）
+  PixelShiftTicker.instance.start();
+  PixelShiftTicker.instance.setEnabled(Get.find<AppSettingsController>().pixelShiftEnable.value);
+  Get.find<AppSettingsController>().pixelShiftEnable.listen(PixelShiftTicker.instance.setEnabled);
 
   await Get.put(SafeService()).init();
 

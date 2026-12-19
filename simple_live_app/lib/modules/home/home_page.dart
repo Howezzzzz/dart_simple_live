@@ -4,6 +4,7 @@ import 'package:simple_live_app/app/app_style.dart';
 import 'package:simple_live_app/app/sites.dart';
 import 'package:simple_live_app/modules/home/home_controller.dart';
 import 'package:simple_live_app/modules/home/home_list_view.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class HomePage extends GetView<HomeController> {
   const HomePage({super.key});
@@ -11,7 +12,7 @@ class HomePage extends GetView<HomeController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: PixelShiftBar(child: AppBar(
         titleSpacing: 8,
         title: TabBar(
           controller: controller.tabController,
@@ -44,7 +45,7 @@ class HomePage extends GetView<HomeController> {
             icon: const Icon(Icons.search),
           )
         ],
-      ),
+      )),
       body: TabBarView(
         controller: controller.tabController,
         children: Sites.supportSites

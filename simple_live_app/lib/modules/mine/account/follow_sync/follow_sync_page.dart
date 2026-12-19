@@ -5,6 +5,7 @@ import 'package:simple_live_app/app/utils.dart';
 import 'package:simple_live_app/modules/mine/account/follow_sync/follow_sync_controller.dart';
 import 'package:simple_live_app/services/follow_sync_service.dart';
 import 'package:simple_live_app/widgets/net_image.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 /// 「从账号同步关注的主播」预览页。
 class FollowSyncPage extends GetView<FollowSyncController> {
@@ -13,7 +14,7 @@ class FollowSyncPage extends GetView<FollowSyncController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("同步关注的主播")),
+      appBar: PixelShiftBar(child: AppBar(title: const Text("同步关注的主播"))),
       body: Obx(() {
         switch (controller.state.value) {
           case FollowSyncState.loading:

@@ -2,6 +2,15 @@
 part of "app_settings_controller.dart";
 
 extension AppSettingsControllerSettingGen on AppSettingsController {
+  void setPixelShiftEnable(bool e) {
+    pixelShiftEnable.value = e;
+    LocalStorageService.instance.setValue(kPixelShiftEnable, e);
+  }
+
+  void getPixelShiftEnable() {
+    pixelShiftEnable.value = LocalStorageService.instance.getValue(kPixelShiftEnable, false);
+  }
+
   void setAppSafeEnable(bool e) {
     appSafeEnable.value = e;
     LocalStorageService.instance.setValue(kAppSafeEnable, e);
@@ -664,3 +673,4 @@ const String kDouyinHlsFirst = "DouyinHlsFirst";
 const String kFollowStyleNotGrid = "FollowStyleNotGrid";
 const String kHideOfflineFollow = "HideOfflineFollow";
 const String kHideRemoveFollowButton = "kHideRemoveFollow";
+const String kPixelShiftEnable = "kPixelShiftEnable";

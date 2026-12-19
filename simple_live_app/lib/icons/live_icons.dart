@@ -2,6 +2,7 @@
 //  https://pub.dartlang.org/packages/iconfont_convert
 
 import 'package:material_ui/material_ui.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class LiveIcons {
   static const String _family = 'iconfont';
@@ -31,9 +32,9 @@ class LiveIconsPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: PixelShiftBar(child: AppBar(
         title: const Text('LiveIcons'),
-      ),
+      )),
       body: GridView.count(
         shrinkWrap: true,
         crossAxisCount: 4,

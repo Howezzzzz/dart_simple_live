@@ -10,6 +10,7 @@ import '../../app/log.dart';
 import '../../app/utils.dart';
 import '../../models/version_model.dart';
 import '../../services/update_downloader.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 /// 更新流程页面：**普通页面 route** 走完「发现新版本 → 下载进度 → 安装 → 完成/失败」。
 ///
@@ -216,7 +217,7 @@ class _UpdateFlowPageState extends State<UpdateFlowPage> {
         return PopScope(
           canPop: canClose,
           child: Scaffold(
-            appBar: AppBar(
+            appBar: PixelShiftBar(child: AppBar(
               title: Text(_title(stage)),
               centerTitle: true,
               automaticallyImplyLeading: false,
@@ -226,7 +227,7 @@ class _UpdateFlowPageState extends State<UpdateFlowPage> {
                       onPressed: _close,
                     )
                   : null,
-            ),
+            )),
             body: SafeArea(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),

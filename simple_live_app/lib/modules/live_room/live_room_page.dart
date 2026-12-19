@@ -29,6 +29,7 @@ import 'package:simple_live_app/widgets/settings/settings_number.dart';
 import 'package:simple_live_app/widgets/settings/settings_switch.dart';
 import 'package:simple_live_app/widgets/superchat_card.dart';
 import 'package:simple_live_core/simple_live_core.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class LiveRoomPage extends GetView<LiveRoomController> {
   const LiveRoomPage({super.key});
@@ -39,9 +40,9 @@ class LiveRoomPage extends GetView<LiveRoomController> {
       () {
         if (controller.loadError.value) {
           return Scaffold(
-            appBar: AppBar(
+            appBar: PixelShiftBar(child: AppBar(
               title: const Text("直播间加载失败"),
-            ),
+            )),
             body: Padding(
               padding: AppStyle.edgeInsetsA12,
               child: Column(

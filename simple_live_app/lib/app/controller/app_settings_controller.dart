@@ -43,6 +43,10 @@ class AppSettingsController extends GetxController {
   @SettingItem(defaultValue: 0, key: LocalStorageService.kThemeMode)
   var themeMode = 0.obs;
 
+  /// 防烧屏位移（OLED）：默认关；开启后常驻 UI 周期性微移（见 utils/pixel_shift.dart）
+  @SettingItem(defaultValue: false, key: LocalStorageService.kPixelShiftEnable)
+  var pixelShiftEnable = false.obs;
+
   var firstRun = false;
 
   var dbVer = 0;
@@ -58,6 +62,7 @@ class AppSettingsController extends GetxController {
     if (_inited) return;
     _inited = true;
     getThemeMode();
+    getPixelShiftEnable();
     firstRun = LocalStorageService.instance.getValue(LocalStorageService.kFirstRun, true);
     getAppSafeEnable();
     getAppAuthorName();

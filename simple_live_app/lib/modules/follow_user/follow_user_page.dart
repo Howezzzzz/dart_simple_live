@@ -15,6 +15,7 @@ import 'package:simple_live_app/widgets/follow_user_card.dart';
 import 'package:simple_live_app/widgets/follow_user_item.dart';
 import 'package:simple_live_app/widgets/keep_alive_wrapper.dart';
 import 'package:simple_live_app/widgets/page_grid_view.dart';
+import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class FollowUserPage extends GetView<FollowUserController> {
   const FollowUserPage({super.key});
@@ -37,7 +38,7 @@ class FollowUserPage extends GetView<FollowUserController> {
       maxColumns: 10,
     );
     return Scaffold(
-      appBar: AppBar(
+      appBar: PixelShiftBar(child: AppBar(
         title: const Text("关注用户"),
         // 关闭 Material 3 滚动变色效果，避免列表滚动时顶部 AppBar 颜色突兀变化
         scrolledUnderElevation: 0,
@@ -129,11 +130,11 @@ class FollowUserPage extends GetView<FollowUserController> {
                   icon: const Icon(Icons.refresh),
                 ),
         ),
-      ),
+      )),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
+          PixelShift(child: Padding(
             padding: AppStyle.edgeInsetsL8,
             child: Row(
               children: [
@@ -160,13 +161,13 @@ class FollowUserPage extends GetView<FollowUserController> {
                 ),
               ],
             ),
-          ),
+          )),
           // 平台筛选（仅当关注里有多个平台时显示）
           // Obx 包住整个门控：platforms 读的是 RxList(followList)，异步加载完成后需能重建
           // （原门控在 Obx 外读 Rx，列表异步到达时可能不出现筛选行）
           Obx(
             () => controller.platforms.length > 1
-                ? Padding(
+                ? PixelShift(child: Padding(
                     padding: AppStyle.edgeInsetsL8.copyWith(top: 8, bottom: 4),
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
@@ -196,7 +197,7 @@ class FollowUserPage extends GetView<FollowUserController> {
                         ],
                       ),
                     ),
-                  )
+                  ))
                 : const SizedBox.shrink(),
           ),
           Expanded(
