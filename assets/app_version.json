@@ -1,12 +1,12 @@
 {
-    "version": "1.08.127",
-    "version_num": 1008127,
-    "version_desc": "- sync(upstream): 并入上游 3 笔——feat B站「更优解的风控规避策略」(#219)：新增账号关注列表 fast path，命中即免调房间详情、降低风控/请求量；fix 播放器 Obx 按钮布局导致的灰屏 (#220)\n- fix(follow): 本地适配 #219——命中 fast path 时**显式置空「开播时长」**（避免显示上一场陈旧时长；B站关注房源该列回退为「直播中」文案）；`accountLiveFollows` 每次拉取后 **clea\n- 保留 fork 自有「从账号同步关注」(`getFollowedAnchors`) 能力，与上游新接口并存（本地「关注同步」不受影响）",
+    "version": "1.08.128",
+    "version_num": 1008128,
+    "version_desc": "- feat(oled): 新增「**防烧屏位移**」开关（默认关，路径：设置 → 外观设置）——开启后**常驻界面**（各页 AppBar、主壳底栏/侧栏、关注页筛选行）每 4 分钟沿 ±3px 圆周微移一格（8 格一圈回原位），靠位置轮\n- 实现：新增 `app/utils/pixel_shift.dart`（纯函数 `pixelShiftOffset` + 全局单一 `PixelShiftTicker` 单一时间源 + `PixelShift`/`PixelShiftBa\n- 说明：幅度刻意很小（±3px）以「几乎不可见」；是否能实际延缓烧屏需长期观察",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.127/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.127/Slive-1.08.127+1008127-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.128/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.128/Slive-1.08.128+1008128-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "8abd34acfb6695e3157d5ddf2f4d0177528085b347dbe50cfc3ec8edaee99075",
-        "windows": "de12b46d1f17f936f2f93dbc3519c74cae262335cc429fc57411f4117085a308"
+        "android": "ba87c9dae6b9504d061e4637ba9f5d3d4bf1bbbda2c6a32f92b86455cc7be145",
+        "windows": "186a76bcb38280813bb0883e2faea1a32f80a5419cec94fc91a254c22d5eee6a"
     }
 }
