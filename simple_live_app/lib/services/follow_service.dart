@@ -464,10 +464,21 @@ class FollowService extends GetxService {
     LiveSite biliSite = Sites.allSites[Constant.kBiliBili]!.liveSite;
     int biliFollowLength = followList.where((x) => x.siteId == Constant.kBiliBili).length;
     var biliLiveFollows = await biliSite.getAccountLiveFollows(followCount: biliFollowLength);
-    // 2026-12-17 本地适配：每轮刷新都调本方法，无 clear 会跨轮累积重复
-    //（且 firstWhereOrNull 取首个匹配 → 旧条目会覆盖新数据）。拉取成功后再重置。
-    accountLiveFollows.clear();
-    accountLiveFollows.addAll(biliLiveFollows);
+    // get douyin account
+    LiveSite douyinSite = Sites.allSites[Constant.kDouyin]!.liveSite;
+    int douyinFollowLength = followList.where((x) => x.siteId == Constant.kDouyin).length;
+    var douyinLiveFollows = await douyinSite.getAccountLiveFollows(followCount: douyinFollowLength);
+    // 2026-12-17 本地适配：无 clear 会跨轮累积重复（且 firstWhereOrNull 取首个匹配 → 旧条目覆盖新数据）。
+    // 2026-12-20 合并上游 #219 时加空结果守卫 + 分站点替换：站点实现内部 try/catch，失败返回 [] 不抛，
+    // 故仅「拿到非空结果」才重置该站点那部分；某站点失败/空 → 保留其上轮，不影响另一站点。
+    if (biliLiveFollows.isNotEmpty) {
+      accountLiveFollows.removeWhere((i) => i.site == Constant.kBiliBili);
+      accountLiveFollows.addAll(biliLiveFollows);
+    }
+    if (douyinLiveFollows.isNotEmpty) {
+      accountLiveFollows.removeWhere((i) => i.site == Constant.kDouyin);
+      accountLiveFollows.addAll(douyinLiveFollows);
+    }
   }
 
   void startUpdateStatus({int? cycle}) async {
@@ -541,7 +552,8 @@ class FollowService extends GetxService {
   Future updateLiveInformation(FollowUser item) async {
     try {
       // account_follow_list match
-      var matched = accountLiveFollows.firstWhereOrNull((i) => i.site == item.siteId && i.roomId == item.roomId);
+      // douyin can't get web_rid if follow offline, use username instead temp
+      var matched = accountLiveFollows.firstWhereOrNull((i) => i.site == item.siteId && (i.roomId == item.roomId || i.userName == item.userName));
       if (matched != null) {
         item.liveStatus.value = matched.liveState ?? 1;
         item.cover.value = matched.cover;
