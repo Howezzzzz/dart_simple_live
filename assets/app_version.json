@@ -1,12 +1,12 @@
 {
-    "version": "1.08.130",
-    "version_num": 1008130,
-    "version_desc": "- sync(upstream): 同步**虎牙 SDK UA 版本**（`pc_exe&7100004`→`7100007`、`SDK(trans&2.40.0.6448)`→`2.40.0.6730`；随机 UA 的 `pc_exe` ",
+    "version": "1.08.131",
+    "version_num": 1008131,
+    "version_desc": "- fix(douyu): **房间标题做 HTML 实体解码**（列表/分类/搜索/详情四处统一）——斗鱼接口的 `room_name`/`rn`/`roomName` 会返回**字面 HTML 实体**（如主播打的空格被返回为 `&nb",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.130/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.130/Slive-1.08.130+1008130-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.131/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.131/Slive-1.08.131+1008131-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "ef1b04b67b35765c73213bf9c8e45aca60d86c95183e5cc197703d5554184113",
-        "windows": "caab5aa621448b05ab767a02cf713a6e58f3bba3c45e2bbf6f587b8a0b0da3bd"
+        "android": "13e25bf44c9eda87ef8aba001975e120217a87b284d040c0936d8007d40fb6c8",
+        "windows": "16caa7dba55d2ee7961769272f2e2c3570d971c6e849b50667b9446633c517ba"
     }
 }
