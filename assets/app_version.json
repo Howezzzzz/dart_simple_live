@@ -1,12 +1,12 @@
 {
-    "version": "1.08.129",
-    "version_num": 1008129,
-    "version_desc": "- sync(upstream): 并入上游 **#219 抖音版风控规避**——账号关注列表 fast path 从 B 站扩到**抖音**（离线拿不到 web_rid 时按 `userName` 兜底匹配）；`platform_serv\n- fix(follow): fast path 列表改为「**空结果守卫**」——站点实现内部 catch、失败返回 `[]` 不抛，故仅「拿到非空结果」才重置；失败/空 → 保留上轮，避开整轮回退逐房 `getRoomDetail` 的\n- 说明（不重复引人）：#221「移动端退出全屏状态丢失」与上游「在线检测机制」的 clear，经核对已被我方现有实现覆盖/取代",
+    "version": "1.08.130",
+    "version_num": 1008130,
+    "version_desc": "- sync(upstream): 同步**虎牙 SDK UA 版本**（`pc_exe&7100004`→`7100007`、`SDK(trans&2.40.0.6448)`→`2.40.0.6730`；随机 UA 的 `pc_exe` ",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.129/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.129/Slive-1.08.129+1008129-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.130/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.130/Slive-1.08.130+1008130-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "d8abbd5de5e0edabe2ca900a05d8b2a06fb0c8abdcfa01462aa57db9defc24cb",
-        "windows": "d0ae081298f56308ef20d75d0815d1ed7ff91b3bf1071760c630c917a7d860f4"
+        "android": "ef1b04b67b35765c73213bf9c8e45aca60d86c95183e5cc197703d5554184113",
+        "windows": "caab5aa621448b05ab767a02cf713a6e58f3bba3c45e2bbf6f587b8a0b0da3bd"
     }
 }
