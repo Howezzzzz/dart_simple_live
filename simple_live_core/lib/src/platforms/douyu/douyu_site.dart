@@ -8,6 +8,11 @@ import 'package:simple_live_core/src/common/convert_helper.dart';
 import 'package:simple_live_core/src/common/http_client.dart';
 import 'package:simple_live_core/src/platforms/douyu/douyu_utils.dart';
 
+
+/// 斗鱼接口部分文本（如房间名）会带 HTML 实体（`&nbsp;` 等）；统一解码后再展示。
+final HtmlUnescape _douyuHtmlUnescape = HtmlUnescape();
+String _decodeDouyuText(String value) => _douyuHtmlUnescape.convert(value);
+
 class DouyuSite implements LiveSite {
   @override
   String id = "douyu";
@@ -71,7 +76,7 @@ class DouyuSite implements LiveSite {
         cover: item['rs16'].toString(),
         online: item['ol'],
         roomId: item['rid'].toString(),
-        title: item['rn'].toString(),
+        title: _decodeDouyuText(item['rn'].toString()),
         userName: item['nn'].toString(),
       );
       items.add(roomItem);
@@ -204,7 +209,7 @@ class DouyuSite implements LiveSite {
         cover: item['rs16'].toString(),
         online: item['ol'],
         roomId: item['rid'].toString(),
-        title: item['rn'].toString(),
+        title: _decodeDouyuText(item['rn'].toString()),
         userName: item['nn'].toString(),
       );
       items.add(roomItem);
@@ -222,7 +227,7 @@ class DouyuSite implements LiveSite {
       cover: roomInfo["room_pic"].toString(),
       online: int.tryParse(roomInfo["room_biz_all"]["hot"].toString()) ?? 0,
       roomId: roomInfo["room_id"].toString(),
-      title: roomInfo["room_name"].toString(),
+      title: _decodeDouyuText(roomInfo["room_name"].toString()),
       userName: roomInfo["owner_name"].toString(),
       userAvatar: roomInfo["owner_avatar"].toString(),
       introduction: roomInfo["show_details"].toString(),
@@ -260,7 +265,7 @@ class DouyuSite implements LiveSite {
     for (var item in result["data"]["relateShow"]) {
       var roomItem = LiveRoomItem(
         roomId: item["rid"].toString(),
-        title: item["roomName"].toString(),
+        title: _decodeDouyuText(item["roomName"].toString()),
         cover: item["roomSrc"].toString(),
         userName: item["nickName"].toString(),
         online: parseHotNum(item["hot"].toString()),
