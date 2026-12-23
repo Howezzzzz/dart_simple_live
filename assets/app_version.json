@@ -1,12 +1,12 @@
 {
-    "version": "1.08.131",
-    "version_num": 1008131,
-    "version_desc": "- fix(douyu): **房间标题做 HTML 实体解码**（列表/分类/搜索/详情四处统一）——斗鱼接口的 `room_name`/`rn`/`roomName` 会返回**字面 HTML 实体**（如主播打的空格被返回为 `&nb",
+    "version": "1.08.132",
+    "version_num": 1008132,
+    "version_desc": "- fix(douyu): **Cookie 自愈**——网页登录改为**多域抓取并合并去重**（www/passport/douyu.com/m.douyu.com，www 优先；修「LTP0 漏抳→刷新链路被永久跳过」）；登录态 `is\n- fix(ui): **加载圈统一**——进房/切流的加载态收敛为「就绪门遮罩」**单一指示器**（`就绪门 || 上游 buffering`），移除上游重复的缓冲圈，遮罩背景黑/透明淡入淡出；**全程只有一个同样式加载圈，不再接力**\n- fix(douyu, tv): TV 端「刷新失败不覆盖旧 credential」（ISS-220 镜像），并接上凭证换发回调\n- fix(douyu): 复核收口——cookie 校验遇到网络异常不再判账号失效（三态「无法判定」）；换发时 set-cookie 里的新 **LTP0 一并回填并持久化**，避免自愈链第二轮用旧 LTP0",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.131/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.131/Slive-1.08.131+1008131-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.132/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.132/Slive-1.08.132+1008132-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "13e25bf44c9eda87ef8aba001975e120217a87b284d040c0936d8007d40fb6c8",
-        "windows": "16caa7dba55d2ee7961769272f2e2c3570d971c6e849b50667b9446633c517ba"
+        "android": "8d4d8b59e70cbe161a73fee93cf3bbc5487634e361b3b687bce80b2fb2cba41b",
+        "windows": "79c66a4345703441606340243572b295326326b189445f7dbd99889e7c59cbc5"
     }
 }
