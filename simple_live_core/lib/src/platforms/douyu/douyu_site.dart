@@ -20,6 +20,9 @@ class DouyuSite implements LiveSite {
   @override
   String name = "斗鱼直播";
 
+  @override
+  void Function(String credential)? onCredentialRefreshed;
+
   String _cookie = '';
 
   String _dy_did = '';
@@ -90,14 +93,58 @@ class DouyuSite implements LiveSite {
       {required LiveRoomDetail detail}) async {
     // 优先网页接口：免登录即可拿到全部档位（原画/蓝光/超清/高清）。
     // 微信小程序接口（roomPlayer）服务端只发 720p 且忽略 rate，故仅作兜底。
+    var qualities = await _fetchWebQualities(detail.roomId);
+    if (qualities.isNotEmpty) {
+      return qualities;
+    }
+
+    // ③ 网页接口为空且持有 LTP0 时，即时换发 cookie 并重试一次网页接口
+    if (_ltp0.isNotEmpty) {
+      try {
+        var newCred = await DouyuUtils.refreshCookie(
+            did: _dy_did, ltp0: _ltp0, cookie: _cookie);
+        var newCookie = newCred['cookie']?.toString() ?? '';
+        if (newCookie.isNotEmpty && newCookie != _cookie) {
+          setSiteAttrs(jsonEncode(newCred));
+          qualities = await _fetchWebQualities(detail.roomId);
+          if (qualities.isNotEmpty) {
+            onCredentialRefreshed?.call(jsonEncode(newCred));
+            return qualities;
+          }
+        }
+      } catch (e, s) {
+        // 即时刷新本身失败：不阻断兜底（继续走微信小程序接口）
+        CoreLog.e('douyu 即时刷新/重试失败：$e', s);
+      }
+    }
+
+    // 兜底：微信小程序接口（免登录、无需 cookie、流地址长时效，但仅 720p）
     try {
-      var data = await DouyuUtils.sign(detail.roomId, cookie: _cookie);
+      final miniData = await DouyuUtils.miniRoomPlayer(detail.roomId);
+      final rateList = miniData['rate_list'] as List? ?? const [];
+      final fallbackQualities = <LivePlayQuality>[];
+      for (final item in rateList) {
+        fallbackQualities.add(LivePlayQuality(
+          quality: item['name'].toString(),
+          data: DouyuMiniPlayData(int.tryParse(item['rate'].toString()) ?? 0),
+        ));
+      }
+      return fallbackQualities;
+    } catch (e) {
+      // 兜底也失败：归一化为可读错误，避免原始类型异常冒泡
+      throw Exception("获取斗鱼清晰度失败（网页/小程序接口均不可用）: $e");
+    }
+  }
+
+  /// 网页接口取清晰度；失败或空列表时返回空，调用方负责兜底/重试。
+  Future<List<LivePlayQuality>> _fetchWebQualities(String roomId) async {
+    try {
+      var data = await DouyuUtils.sign(roomId, cookie: _cookie);
       var result = await HttpClient.instance.postJson(
-        "https://www.douyu.com/lapi/live/getH5PlayV1/${detail.roomId}",
+        "https://www.douyu.com/lapi/live/getH5PlayV1/$roomId",
         data: data,
         formUrlEncoded: true,
-        header:
-            DouyuUtils.requestHeader(roomId: detail.roomId, cookie: _cookie),
+        header: DouyuUtils.requestHeader(roomId: roomId, cookie: _cookie),
       );
 
       var cdns = <String>[];
@@ -122,28 +169,10 @@ class DouyuSite implements LiveSite {
           data: DouyuPlayData(item["rate"], cdns),
         ));
       }
-      if (qualities.isNotEmpty) {
-        return qualities;
-      }
-    } catch (_) {
-      // 网页接口失败（签名/风控/网络），回退微信小程序接口
-    }
-
-    // 兜底：微信小程序接口（免登录、无需 cookie、流地址长时效，但仅 720p）
-    try {
-      final miniData = await DouyuUtils.miniRoomPlayer(detail.roomId);
-      final rateList = miniData['rate_list'] as List? ?? const [];
-      final qualities = <LivePlayQuality>[];
-      for (final item in rateList) {
-        qualities.add(LivePlayQuality(
-          quality: item['name'].toString(),
-          data: DouyuMiniPlayData(int.tryParse(item['rate'].toString()) ?? 0),
-        ));
-      }
       return qualities;
-    } catch (e) {
-      // 兜底也失败：归一化为可读错误，避免原始类型异常冒泡
-      throw Exception("获取斗鱼清晰度失败（网页/小程序接口均不可用）: $e");
+    } catch (_) {
+      // 网页接口失败（签名/风控/网络），返回空由上层处理兜底/重试
+      return <LivePlayQuality>[];
     }
   }
 
@@ -399,13 +428,28 @@ class DouyuSite implements LiveSite {
     Map<String, dynamic> newCredential =
         await DouyuUtils.refreshCookie(did: dy_did, ltp0: ltp0, cookie: cookie);
     var newCookie = newCredential['cookie']?.toString() ?? '';
-    setSiteAttrs(jsonEncode(newCredential));
+    // 换发失败（空 cookie）时不抹掉内存态：沿用原 cookie（仅把 isValid 判失效），
+    // 避免连带丢掉 LTP0/dy_did 等字段（对抗审查 P2 T3）。
+    final applied = (newCookie.isEmpty && cookie.isNotEmpty)
+        ? (Map<String, dynamic>.from(newCredential)..['cookie'] = cookie)
+        : newCredential;
+    setSiteAttrs(jsonEncode(applied));
+    // 阶段4 P1-1：以实际生效的 credential 为准——换发失败时保留原 cookie，
+    // 不得因「换发返回空」把有效账号判成失效。
+    newCookie = applied['cookie']?.toString() ?? newCookie;
+    // ② 收紧 isValid：非空 + 含 acf_jwt_token + **未确知过期**（三态，读不到 exp 不误杀）
+    bool hasJwt = newCookie.contains('acf_jwt_token=');
+    bool? expired = hasJwt ? await DouyuUtils.tryIsCookieExpired(newCookie) : null;
+    bool isValid = newCookie.isNotEmpty && hasJwt && (expired != true);
+    // ⑤ 诊断日志：只打布尔与 ltp0 有无，不含 cookie 值
+    CoreLog.i('[斗鱼诊断] getAccountInfo 新cookie非空=${newCookie.isNotEmpty} '
+        '含acf_jwt_token=$hasJwt 过期三态=$expired ltp0=${ltp0.isEmpty ? '无' : '有'}');
     return AccountInfo(
       uid: DouyuUtils.pickCookie(newCookie, 'acf_uid'),
       name: Uri.decodeComponent(DouyuUtils.pickCookie(newCookie, 'acf_nickname')),
       avatar: '${Uri.decodeComponent(DouyuUtils.pickCookie(newCookie, 'acf_avatar'))}middle.jpg',
       credential: jsonEncode(newCredential),
-      isValid: newCookie.isNotEmpty ? true : false,
+      isValid: isValid,
     );
   }
 

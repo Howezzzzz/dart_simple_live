@@ -59,19 +59,7 @@ Widget buildFullControls(
         Container(),
         buildDanmuView(videoState, controller),
 
-        Center(
-          child: // 中间
-              StreamBuilder(
-            stream: videoState.widget.controller.player.stream.buffering,
-            initialData: videoState.widget.controller.player.state.buffering,
-            builder: (_, s) => Visibility(
-              visible: s.data ?? false,
-              child: const Center(
-                child: CircularProgressIndicator(),
-              ),
-            ),
-          ),
-        ),
+        // 上游缓冲圈已统一到就绪门遮罩，此处不再单独显示。
         Positioned.fill(
           child: GestureDetector(
             onTap: controller.onTap,
@@ -474,19 +462,7 @@ Widget buildControls(
     children: [
       Container(),
       buildDanmuView(videoState, controller),
-      // 中间
-      Center(
-        child: StreamBuilder(
-          stream: videoState.widget.controller.player.stream.buffering,
-          initialData: videoState.widget.controller.player.state.buffering,
-          builder: (_, s) => Visibility(
-            visible: s.data ?? false,
-            child: const Center(
-              child: CircularProgressIndicator(),
-            ),
-          ),
-        ),
-      ),
+      // 上游缓冲圈已统一到就绪门遮罩，此处不再单独显示。
       Positioned.fill(
         child: GestureDetector(
           onTap: controller.onTap,

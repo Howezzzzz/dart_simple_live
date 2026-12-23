@@ -18,6 +18,9 @@ class TwitchSite implements LiveSite {
   @override
   String name = 'Twitch';
 
+  @override
+  void Function(String credential)? onCredentialRefreshed;
+
   final _playUrlList = <String>[];
 
   static const defaultUa =

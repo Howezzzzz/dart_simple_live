@@ -61,8 +61,8 @@ class DouyuWebLoginController extends BaseController {
     return host == "www.douyu.com" || host.endsWith(".douyu.com");
   }
 
-  /// 读取 WebView Cookie：仅在拿到**非空** `acf_jwt_token`（登录态判据，与
-  /// 上游 DouyuUtils.refreshCookie 一致）时才算登录成功，避免游客态误判。
+  /// 读取 WebView Cookie：多 URL 合并去重（www 优先），仅在拿到**非空**
+  /// `acf_jwt_token` 时才算登录成功，避免游客态误判。
   Future<bool> logined() async {
     if (_saved) {
       return true;
@@ -73,19 +73,48 @@ class DouyuWebLoginController extends BaseController {
     }
     _checking = true;
     try {
-      var cookies = await cookieManager.getCookies(url: WebUri("https://www.douyu.com"));
-      if (cookies.isEmpty) {
+      const urls = [
+        'https://www.douyu.com',
+        'https://passport.douyu.com',
+        'https://douyu.com',
+        'https://m.douyu.com',
+      ];
+      // ① 多 URL 逐个取，按 name 去重、www 优先，缺的名再由后续域补齐
+      final merged = <String, Cookie>{};
+      for (final url in urls) {
+        try {
+          final cookies = await cookieManager.getCookies(
+            url: WebUri(url),
+            webViewController: webViewController,
+          );
+          final names = cookies.map((e) => e.name).join(',');
+          Log.i('[斗鱼诊断] $url 取到 ${cookies.length} 条 | 名=$names');
+          for (final c in cookies) {
+            merged.putIfAbsent(c.name, () => c);
+          }
+        } catch (e, stack) {
+          Log.e('[斗鱼诊断] $url 取 Cookie 失败: $e', stack);
+        }
+      }
+      if (merged.isEmpty) {
         return false;
       }
       var cookieMap = <String, String>{};
-      for (final c in cookies) {
+      for (final c in merged.values) {
         cookieMap[c.name] = c.value == null ? "" : c.value.toString();
       }
       if ((cookieMap["acf_jwt_token"] ?? "").isEmpty) {
         // 未登录（游客）不保存，继续等待用户完成登录
         return false;
       }
-      var cookieStr = cookies.map((e) => "${e.name}=${e.value}").join("; ");
+      // cookieStr 由去重后的 map 拼装
+      var cookieStr = cookieMap.entries.map((e) => "${e.key}=${e.value}").join("; ");
+      // ⑤ 诊断：汇总合并结果，尤其记录 LTP0 的 domain（值不能打）
+      final ltp0Cookie = merged["LTP0"];
+      Log.i('[斗鱼诊断] 合并后 | 有LTP0=${ltp0Cookie != null} '
+          'LTP0.domain=${ltp0Cookie?.domain ?? '(无)'} | '
+          '有dy_did=${cookieMap.containsKey("dy_did")} '
+          '有acf_jwt_token=${cookieMap.containsKey("acf_jwt_token")}');
       // 不把 Cookie 明文写日志（含 acf_jwt_token/LTP0 等敏感项），只记录字段清单
       Log.i("斗鱼网页登录成功，已获取 Cookie 字段：${cookieMap.keys.join(',')}");
       var did = cookieMap["dy_did"] ?? "";

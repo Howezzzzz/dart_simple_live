@@ -801,10 +801,11 @@ class LiveRoomPage extends GetView<LiveRoomController> {
             Obx(
               () => IgnorePointer(
                 child: AnimatedOpacity(
-                  opacity: controller.showReadyMaskRx.value ? 1.0 : 0.0,
+                  opacity: (controller.showReadyMaskRx.value || controller.playerBufferingRx.value) ? 1.0 : 0.0,
                   duration: const Duration(milliseconds: 150),
-                  child: Container(
-                    color: Colors.black,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    color: controller.showReadyMaskRx.value ? Colors.black : Colors.transparent,
                     alignment: Alignment.center,
                     child: const SizedBox(
                       width: 28,

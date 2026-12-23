@@ -100,6 +100,10 @@ class LiveSite {
     return Future.value(QRPollResult(status: QRStatus.failed));
   }
 
+  /// core 刷新出**新且非空**凭证时回调，交 app 持久化。
+  /// 站点实现类在换发成功后调用即可，core 不强制消费方必须设置。
+  void Function(String credential)? onCredentialRefreshed;
+
   /// data follow: login or init -> getAccountInfo(== check credential like cookie/did etc)
   /// if account_info.isValid == true -> save -> setSiteAttrs->
   /// because every site is singleInstant

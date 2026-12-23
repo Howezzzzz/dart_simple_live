@@ -22,6 +22,9 @@ class DouyinSite implements LiveSite {
   String name = "抖音直播";
 
   @override
+  void Function(String credential)? onCredentialRefreshed;
+
+  @override
   LiveDanmaku getDanmaku() => DouyinDanmaku();
 
   bool hlsFirst = false;

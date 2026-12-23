@@ -18,6 +18,9 @@ class HuyaSite implements LiveSite {
     return Future.value(<LiveAnchorItem>[]);
   }
 
+  @override
+  void Function(String credential)? onCredentialRefreshed;
+
   static const String baseUrl = HuyaRequestParams.baseUrl;
   static const String wupUrl = HuyaRequestParams.wupUrl;
   static const String kUserAgent = HuyaRequestParams.kUserAgent;

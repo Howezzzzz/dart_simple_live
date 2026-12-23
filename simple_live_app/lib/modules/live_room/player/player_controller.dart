@@ -104,6 +104,9 @@ mixin PlayerMixin {
   /// 页面据此在播放区盖加载态，遮掉「闪一下 → 黑 → 再闪」；就绪/超时后置 false（150ms 淡出）。
   var showReadyMaskRx = false.obs;
 
+  /// 上游播放器 buffering 状态：与就绪门合并为统一加载态，避免两个圈接力。
+  var playerBufferingRx = false.obs;
+
   /// 播放器实例
   late final player = Player(
     configuration: PlayerConfiguration(
@@ -3187,11 +3190,27 @@ class PlayerController extends BaseController
   StreamSubscription? _completedSubscription;
   StreamSubscription? _widthSubscription;
   StreamSubscription? _heightSubscription;
+  StreamSubscription<bool>? _bufferingSubscription;
+  Timer? _bufferingHideTimer;
   StreamSubscription? _logSubscription;
   StreamSubscription? _playingSubscription;
   StreamSubscription? _escSubscription;
 
   void initStream() {
+    // 上游 buffering：broadcast+distinct 不回放当前值，订阅后立即用 state 初始化。
+    _bufferingSubscription = player.stream.buffering.listen((event) {
+      _bufferingHideTimer?.cancel();
+      if (event) {
+        playerBufferingRx.value = true;
+      } else {
+        // 轻微去抖：缓冲结束稍延迟再收圈，避免抖动下加载圈闪烁（对抗审查 P2 T4）
+        _bufferingHideTimer = Timer(const Duration(milliseconds: 250), () {
+          playerBufferingRx.value = false;
+        });
+      }
+    });
+    playerBufferingRx.value = player.state.buffering;
+
     _errorSubscription = player.stream.error.listen((event) {
       Log.d("播放器错误：$event");
       // 音量均衡探测/切换期间：af 写入失败的错误事件直接跳过，不触发重拉流（PR #195 教训）
@@ -3352,6 +3371,7 @@ class PlayerController extends BaseController
       // 否则新流尺寸与上次完全相同时签名相同→短路→链不纠正、起播门控只靠超时放开（复核发现）。
       if (event == null) {
         _lastRtxVsrSignature = null;
+        playerBufferingRx.value = false;
       }
       _tlMark('源分辨率 ${player.state.width}x${player.state.height}');
       // R4 4a-1：尺寸旁路入口收拢到中枢（经可覆写钩子；等价委派 + 留痕）
@@ -3384,6 +3404,7 @@ class PlayerController extends BaseController
       // 同 width 监听：尺寸重置即作废签名（复核发现）。
       if (event == null) {
         _lastRtxVsrSignature = null;
+        playerBufferingRx.value = false;
       }
       // R4 4a-1：尺寸旁路入口收拢到中枢（经可覆写钩子；等价委派 + 留痕）
       _applyHotPipeline('size');
@@ -3418,6 +3439,8 @@ class PlayerController extends BaseController
     _completedSubscription?.cancel();
     _widthSubscription?.cancel();
     _heightSubscription?.cancel();
+    _bufferingSubscription?.cancel();
+    _bufferingHideTimer?.cancel();
     _logSubscription?.cancel();
     _pipSubscription?.cancel();
     _playingSubscription?.cancel();
@@ -3429,6 +3452,7 @@ class PlayerController extends BaseController
     _readyTimeoutTimer = null;
     _readyPending = false;
     showReadyMaskRx.value = false;
+    playerBufferingRx.value = false;
     // R4 N10 族#3：就绪门观测（零行为）
     _blTrace('fam3-reset', 'r$_readyGateEpoch:reset', '退房/换房 reset');
   }
@@ -3440,6 +3464,8 @@ class PlayerController extends BaseController
 
   void mediaError(String error) {
     // 弱网调整：用户自责
+    // 错误时重置 buffering，防止加载圈在停流后常驻。
+    playerBufferingRx.value = false;
     // WakelockPlus.disable();
   }
 

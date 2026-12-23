@@ -190,6 +190,19 @@ class PlatformService extends GetxService {
 
   Future<bool> accountLogin(Account ac, {bool init = false}) async {
     var site = Sites.allSites[ac.siteId]!;
+    // 挂接 core 换发成功回调：播放期刷新出新凭证时回写本地库
+    site.liveSite.onCredentialRefreshed = (newCredential) {
+      if (newCredential.isEmpty) return;
+      final current = accountList.firstWhereOrNull((a) => a.id == ac.id);
+      if (current == null) return;
+      if (!_credentialChanged(current.credential, newCredential)) return;
+      var refreshed = current.copyWith(
+        credential: newCredential,
+        updatedAt: DateTime.now().millisecondsSinceEpoch,
+      );
+      updateAccount(refreshed);
+      Log.i('${site.name} credential refreshed via onCredentialRefreshed');
+    };
     AccountInfo info = await site.liveSite.getAccountInfo(credential: ac.credential);
     var resAc = ac.copyWith(
       userName: info.name,
