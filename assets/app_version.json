@@ -1,12 +1,12 @@
 {
-    "version": "1.08.132",
-    "version_num": 1008132,
-    "version_desc": "- fix(douyu): **Cookie 自愈**——网页登录改为**多域抓取并合并去重**（www/passport/douyu.com/m.douyu.com，www 优先；修「LTP0 漏抳→刷新链路被永久跳过」）；登录态 `is\n- fix(ui): **加载圈统一**——进房/切流的加载态收敛为「就绪门遮罩」**单一指示器**（`就绪门 || 上游 buffering`），移除上游重复的缓冲圈，遮罩背景黑/透明淡入淡出；**全程只有一个同样式加载圈，不再接力**\n- fix(douyu, tv): TV 端「刷新失败不覆盖旧 credential」（ISS-220 镜像），并接上凭证换发回调\n- fix(douyu): 复核收口——cookie 校验遇到网络异常不再判账号失效（三态「无法判定」）；换发时 set-cookie 里的新 **LTP0 一并回填并持久化**，避免自愈链第二轮用旧 LTP0",
+    "version": "1.08.133",
+    "version_num": 1008133,
+    "version_desc": "- sync(upstream): 并入上游 **抖音搜索修复**——搜索用的 `webid` 改为运行时向 `mcs.zijieapi.com` **现取**（拉不到退回内置值），搜索参数对齐官方网页端（`search_source=no\n- sync(upstream): 附带同步——header 常量迁入 `DouyinRequestParams`（代码整理，无行为变化）；flatpak 打包清单里 rustup-init 的 sha256 更新\n- 说明：上游同批的 `pubspec.lock`（环境漂移、把 SDK 门槛抬到 3.13）与临时调试测试 `test/douyin_search.dart`（依赖本地 cookie + 外网）**未并入**，原因见 `文档/方案-202",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.132/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.132/Slive-1.08.132+1008132-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.133/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.133/Slive-1.08.133+1008133-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "8d4d8b59e70cbe161a73fee93cf3bbc5487634e361b3b687bce80b2fb2cba41b",
-        "windows": "79c66a4345703441606340243572b295326326b189445f7dbd99889e7c59cbc5"
+        "android": "138ce046eae7f88d704cc6b90c682684c60baba993eaf0e747844e2d3d5df81b",
+        "windows": "229b7b9667f86d419d95b97c82b14b66b95083e46b1de58661fe3a6030d47d8b"
     }
 }
