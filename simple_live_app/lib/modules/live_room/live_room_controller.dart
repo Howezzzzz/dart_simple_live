@@ -451,6 +451,10 @@ class LiveRoomController extends PlayerController with WidgetsBindingObserver {
     _playUrlRefreshBudget = kPlayUrlRefreshBudgetPerSource;
 
     loadData();
+    // 刷新后恢复弹幕（上游 21242de6）：受弹幕开关约束，关着就不要自作主张打开
+    if (showDanmakuState.value) {
+      danmakuController?.resume();
+    }
   }
 
   /// 聊天栏始终滚动到底部
@@ -1774,7 +1778,10 @@ ${error?.stackTrace}''');
       var height = MediaQuery.of(Get.context!).padding.top;
       Log.d("当前状态栏高度$height");
       Log.d("返回前台");
-      danmakuController?.resume();
+      // 恢复弹幕（仅当用户开着弹幕；否则切后台回来会把弹幕强行打开）
+      if (showDanmakuState.value) {
+        danmakuController?.resume();
+      }
       isBackground = false;
     }
   }

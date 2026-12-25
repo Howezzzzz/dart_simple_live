@@ -78,6 +78,8 @@ class LiveRoomController extends PlayerController with WidgetsBindingObserver {
 
   @override
   void onInit() {
+    // 生命周期回调需要注册观察者才有回调（阶段3 对抗审查 P1-1：TV 端此前从未注册，前台/后台分支是死代码）
+    WidgetsBinding.instance.addObserver(this);
     initTimer();
     showDanmakuState.value = AppSettingsController.instance.danmuEnable.value;
     followed.value = DBService.instance.getFollowExist("${site.id}_$roomId");
@@ -93,6 +95,10 @@ class LiveRoomController extends PlayerController with WidgetsBindingObserver {
     liveDanmaku.stop();
 
     loadData();
+    // 刷新后恢复弹幕（上游 21242de6；TV 原本连前台恢复都没有）
+    if (showDanmakuState.value) {
+      danmakuController?.resume();
+    }
   }
 
   /// 初始化弹幕接收事件
@@ -432,12 +438,17 @@ class LiveRoomController extends PlayerController with WidgetsBindingObserver {
     //返回前台
     if (state == AppLifecycleState.resumed) {
       Log.d("返回前台");
+      // 恢复弹幕（上游 21242de6）：TV 端原本没有这一支，切后台回来弹幕不会自己恢复
+      if (showDanmakuState.value) {
+        danmakuController?.resume();
+      }
       isBackground = false;
     }
   }
 
   @override
   void onClose() {
+    WidgetsBinding.instance.removeObserver(this);
     liveDanmaku.stop();
 
     danmakuController = null;
