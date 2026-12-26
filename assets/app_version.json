@@ -1,12 +1,12 @@
 {
-    "version": "1.08.134",
-    "version_num": 1008134,
-    "version_desc": "- fix(danmaku): **弹幕断线能自己重连** —— 合并上游「重连可靠性」重写：重连互斥（不会同时跑两次）、丢弃迟到连接（旧连接不再把新连接踢掉）、失败统一出口，断网/服务端断流后弹幕恢复更稳\n- fix(douyin): **抖音「分类」页适配新版页面载荷** —— 原来靠一条正则截取分类数据，抖音改格式后会截断导致分类页空/报错；改为括号配平扫描提取（旧的保留为报错提示，方便定位）\n- fix(danmaku): **关掉弹幕后不再被强行打开** —— 切后台再回来、手动刷新房间都会把弹幕重新打开；现在严格跟随弹幕开关（TV 端同时补齐「切后台回来恢复弹幕」——之前这一支完全缺失，关后台回来弹幕不回来）",
+    "version": "1.08.135",
+    "version_num": 1008135,
+    "version_desc": "- feat(ui): **播放页长按弹窗新增「观看历史」页签**——「关注列表 / 观看历史」两页签可切，记住上次停留的页签；历史项带平台图标与最近观看时间，点击直接进房（仅横屏/桌面弹窗；竖屏底部弹层保持原样）\n- fix(tv): **抖音搜索支持直接填房间号/URL**——输入整段直播链接或房间号也能直接进房，不再只能靠搜关键字\n- fix(tv): **判离线前先校验**——直播结束/切流时先查直播状态、必要重试流地址，不再一瞬误判「主播已下播」",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.134/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.134/Slive-1.08.134+1008134-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.135/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.135/Slive-1.08.135+1008135-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "7c1d51fc0b194f3e59eac078421c94c27270be2fb44721ee695d783752f9f781",
-        "windows": "4ec6d2e13f82bf96145e6c636d3e8093d379a827b78ecabc6b95763b8ac6761b"
+        "android": "ba205353008315bf38edd3a2c3e784a856d9b498108a864b4adafc8feac4c1aa",
+        "windows": "c56145e8e0ffdf8dcd6c7ae8d2edd7a78b3499c2a2fc1597a4ee3c4a7ca51d8f"
     }
 }
