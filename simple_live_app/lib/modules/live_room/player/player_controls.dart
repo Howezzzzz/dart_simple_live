@@ -14,9 +14,11 @@ import 'package:simple_live_app/app/utils.dart';
 import 'package:simple_live_app/modules/live_room/live_room_controller.dart';
 import 'package:simple_live_app/modules/settings/appstyle_settings/appstyle_setting_contorller.dart';
 import 'package:simple_live_app/modules/settings/danmu_settings_page.dart';
+import 'package:simple_live_app/services/db_service.dart';
 import 'package:simple_live_app/services/follow_service.dart';
 import 'package:simple_live_app/widgets/desktop_refresh_button.dart';
 import 'package:simple_live_app/widgets/follow_user_item.dart';
+import 'package:simple_live_app/widgets/net_image.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:simple_live_app/services/window_service.dart';
 
@@ -951,48 +953,151 @@ void showFollowUser(LiveRoomController controller) {
     return;
   }
 
+  // 弹窗内两个页签：关注列表 / 观看历史（上游 ce76de69 + edb7e5af 的功能）
+  // 标题交给 TabBar，对话框本身不再写标题
   Utils.showRightDialog(
-    title: "关注列表",
+    title: "",
     width: 400,
     useSystem: true,
-    child: Obx(
-      () => Stack(
-        children: [
-          RefreshIndicator(
-            onRefresh: FollowService.instance.loadData,
-            child: ListView.builder(
-              itemCount: FollowService.instance.liveList.length,
-              itemBuilder: (_, i) {
-                var item = FollowService.instance.liveList[i];
-                return Obx(
-                  () => FollowUserItem(
-                    item: item,
-                    playing: controller.rxSite.value.id == item.siteId && controller.rxRoomId.value == item.roomId,
-                    onTap: () {
-                      Utils.hideRightDialog();
-                      controller.resetRoom(
-                        Sites.allSites[item.siteId]!,
-                        item.roomId,
-                      );
-                    },
-                  ),
-                );
-              },
-            ),
+    child: _buildFollowAndHistoryTabs(controller),
+  );
+}
+
+/// 关注列表 / 观看历史 双页签容器。
+/// 用 DefaultTabController（自带 vsync）而不用自建 TabController + setState，
+/// 只用 onTap 回写记住的页签——避开上游「切页签时弹窗被立即关闭」那类重建问题。
+Widget _buildFollowAndHistoryTabs(LiveRoomController controller) {
+  return DefaultTabController(
+    length: 2,
+    initialIndex: controller.showFollowList.value ? 0 : 1,
+    child: Column(
+      children: [
+        TabBar(
+          indicatorSize: TabBarIndicatorSize.tab,
+          labelPadding: EdgeInsets.zero,
+          indicatorWeight: 1.0,
+          tabs: const [
+            Tab(text: "关注列表"),
+            Tab(text: "观看历史"),
+          ],
+          onTap: (index) => controller.showFollowList.value = index == 0,
+        ),
+        Expanded(
+          child: TabBarView(
+            // 禁用手势滑动（阶段3 对抗审查 P1-4）：滑动不会触发 TabBar.onTap，
+            // 会“记住页签”失灵；弹窗内页签靠点击切换已经够用
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              _buildFollowListForDialog(controller),
+              _buildHistoryListForDialog(controller),
+            ],
           ),
-          if (Platform.isLinux || Platform.isWindows || Platform.isMacOS)
-            Positioned(
-              right: 12,
-              bottom: 12,
-              child: Obx(
-                () => DesktopRefreshButton(
-                  refreshing: FollowService.instance.updating.value,
-                  onPressed: FollowService.instance.loadData,
+        ),
+      ],
+    ),
+  );
+}
+
+Widget _buildFollowListForDialog(LiveRoomController controller) {
+  return Obx(
+    () => Stack(
+      children: [
+        RefreshIndicator(
+          onRefresh: FollowService.instance.loadData,
+          child: ListView.builder(
+            itemCount: FollowService.instance.liveList.length,
+            itemBuilder: (_, i) {
+              var item = FollowService.instance.liveList[i];
+              return Obx(
+                () => FollowUserItem(
+                  item: item,
+                  playing: controller.rxSite.value.id == item.siteId && controller.rxRoomId.value == item.roomId,
+                  onTap: () {
+                    Utils.hideRightDialog();
+                    controller.resetRoom(
+                      Sites.allSites[item.siteId]!,
+                      item.roomId,
+                    );
+                  },
                 ),
+              );
+            },
+          ),
+        ),
+        if (Platform.isLinux || Platform.isWindows || Platform.isMacOS)
+          Positioned(
+            right: 12,
+            bottom: 12,
+            child: Obx(
+              () => DesktopRefreshButton(
+                refreshing: FollowService.instance.updating.value,
+                onPressed: FollowService.instance.loadData,
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     ),
+  );
+}
+
+Widget _buildHistoryListForDialog(LiveRoomController controller) {
+  var historyList = DBService.instance.getHistories();
+  if (historyList.isEmpty) {
+    return const Center(child: Text("还没有观看记录"));
+  }
+  return ListView.builder(
+    itemCount: historyList.length,
+    itemBuilder: (_, i) {
+      var item = historyList[i];
+      var itemSite = Sites.allSites[item.siteId];
+      if (itemSite == null) return const SizedBox.shrink();
+
+      return ListTile(
+        contentPadding: AppStyle.edgeInsetsL16.copyWith(right: 4),
+        leading: NetImage(
+          item.face,
+          width: 48,
+          height: 48,
+          borderRadius: 24,
+        ),
+        title: Text(item.userName),
+        subtitle: Row(
+          children: [
+            Image.asset(
+              itemSite.logo,
+              width: 20,
+            ),
+            AppStyle.hGap4,
+            Text(
+              itemSite.name,
+              style: const TextStyle(
+                fontSize: 12,
+                color: Colors.grey,
+              ),
+            ),
+            AppStyle.hGap8,
+            Text(
+              Utils.parseTime(item.updateTime),
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+          ],
+        ),
+        trailing: (controller.rxSite.value.id == item.siteId && controller.rxRoomId.value == item.roomId)
+            ? const SizedBox(
+                width: 64,
+                child: Center(
+                  child: Icon(Icons.play_arrow),
+                ),
+              )
+            : null,
+        onTap: () {
+          Utils.hideRightDialog();
+          controller.resetRoom(
+            itemSite,
+            item.roomId,
+          );
+        },
+      );
+    },
   );
 }

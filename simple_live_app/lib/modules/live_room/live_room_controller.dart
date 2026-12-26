@@ -191,6 +191,9 @@ class LiveRoomController extends PlayerController with WidgetsBindingObserver {
   // ui control
   RxBool showMessagePanel = true.obs;
 
+  /// 长按弹窗上次停留的页签：true=关注列表，false=观看历史（上游 ce76de69 的行为）
+  RxBool showFollowList = true.obs;
+
   @override
   void onInit() {
     WidgetsBinding.instance.addObserver(this);
