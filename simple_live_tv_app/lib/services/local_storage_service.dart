@@ -59,6 +59,9 @@ class LocalStorageService extends GetxService {
   /// 弹幕开启
   static const String kDanmuEnable = "DanmuEnable";
 
+  /// 斗鱼列表是否显示「未开播·轮播录像」房间（默认 false = 隐藏）
+  static const String kDouyuShowReplayRooms = "DouyuShowReplayRooms";
+
   /// 硬件解码
   static const String kHardwareDecode = "HardwareDecode";
 

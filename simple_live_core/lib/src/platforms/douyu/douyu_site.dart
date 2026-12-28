@@ -63,6 +63,18 @@ class DouyuSite implements LiveSite {
     return categories;
   }
 
+  /// 是否在列表中显示「未开播·轮播录像」房间（列表项 rst==3）。
+  /// 默认 false = 隐藏（Howe 2026-12-28 定）；由 App / TV 端设置项在启动与切换时写入。
+  /// 依据：rst==3 与详情接口 videoLoop==1 基本一一对应（2026-12-28 抽样 120 条，119 条吻合）；
+  /// 存在约 1% 误判（真直播房被标 rst==3），故必须有开关可关掉过滤；缺失/异常时按真直播处理（不误杀）。
+  static bool showReplayRooms = false;
+
+  /// 列表项是否真在直播：type==1 且（开关打开 或 不是轮播录像房）。
+  static bool _isLiveListItem(Map item) {
+    final isReplay = item["rst"]?.toString() == "3";
+    return item["type"] == 1 && (showReplayRooms || !isReplay);
+  }
+
   @override
   Future<LiveCategoryResult> getCategoryRooms(LiveSubCategory category, {int page = 1}) async {
     var result = await HttpClient.instance.getJson(
@@ -72,7 +84,7 @@ class DouyuSite implements LiveSite {
 
     var items = <LiveRoomItem>[];
     for (var item in result['data']['rl']) {
-      if (item["type"] != 1) {
+      if (!_isLiveListItem(item)) {
         continue;
       }
       var roomItem = LiveRoomItem(
@@ -231,7 +243,7 @@ class DouyuSite implements LiveSite {
 
     var items = <LiveRoomItem>[];
     for (var item in result['data']['rl']) {
-      if (item["type"] != 1) {
+      if (!_isLiveListItem(item)) {
         continue;
       }
       var roomItem = LiveRoomItem(

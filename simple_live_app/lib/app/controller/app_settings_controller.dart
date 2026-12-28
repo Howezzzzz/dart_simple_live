@@ -12,6 +12,7 @@ import 'package:simple_live_app/app/utils/panel_width.dart';
 import 'package:simple_live_app/app/utils/setting_gen_util.dart';
 import 'package:simple_live_app/models/db/follow_snapshot.dart';
 import 'package:simple_live_app/services/local_storage_service.dart';
+import 'package:simple_live_core/simple_live_core.dart';
 
 part 'app_settings_controller.g.dart';
 
@@ -74,6 +75,10 @@ class AppSettingsController extends GetxController {
     getDanmakuMaskEnable();
     getDouyuShowAllDanmaku();
     getDouyuDanmakuMinLevel();
+    getDouyuShowReplayRooms();
+    // ever 只盖设置页 setter（包括 .value → 静态）；导入/重置是直写 box + 重启生效，这里不负责
+    ever(douyuShowReplayRooms, (v) => DouyuSite.showReplayRooms = v);
+    DouyuSite.showReplayRooms = douyuShowReplayRooms.value;
     getDanmuEmoticonEnable();
     getDanmuStrokeWidth();
     getDanmuTopMargin();
@@ -336,6 +341,12 @@ class AppSettingsController extends GetxController {
   /// 用于精确过滤低等级机器人/水军弹幕（所谓“阴间弹幕”）。
   @SettingItem(defaultValue: 0, key: LocalStorageService.kDouyuDanmakuMinLevel)
   var douyuDanmakuMinLevel = 0.obs;
+
+  /// 斗鱼：列表是否显示「未开播·轮播录像」的房间（默认 false = 隐藏）。
+  /// 实现依据：斗鱼列表接口对轮播房返回 rst==3（详见 DouyuSite._isLiveListItem）；
+  /// 改动后需写入 core 静态 DouyuSite.showReplayRooms（init 与 ever 两处）。
+  @SettingItem(defaultValue: false, key: LocalStorageService.kDouyuShowReplayRooms)
+  var douyuShowReplayRooms = false.obs;
 
   /// 弹幕表情包：把 B 站下发的表情渲染成图片。
   /// 关闭后仍然是原来的占位符文本，只是不再下载与合成图片。

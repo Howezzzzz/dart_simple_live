@@ -52,6 +52,9 @@ class SettingsController extends BaseController
   var autoUpdateFollowDurationFocusNode = AppFocusNode();
   var updateFollowThreadFocusNode = AppFocusNode();
 
+  /// 斗鱼轮播房开关（新增项必须独立 FocusNode，否则遥控器无法聚焦）
+  var douyuReplayFocusNode = AppFocusNode();
+
   var bilibiliFoucsNode = AppFocusNode();
   var douyuFocusNode = AppFocusNode();
   var versionFocusNode = AppFocusNode();

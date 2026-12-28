@@ -1,6 +1,7 @@
 import 'package:simple_live_tv_app/services/local_storage_service.dart';
 
 import 'package:get/get.dart';
+import 'package:simple_live_core/simple_live_core.dart';
 
 class AppSettingsController extends GetxController {
   static AppSettingsController get instance =>
@@ -25,6 +26,11 @@ class AppSettingsController extends GetxController {
         .getValue(LocalStorageService.kDanmuSpeed, 10.0);
     danmuEnable.value = LocalStorageService.instance
         .getValue(LocalStorageService.kDanmuEnable, true);
+
+    douyuShowReplayRooms.value = LocalStorageService.instance
+        .getValue(LocalStorageService.kDouyuShowReplayRooms, false);
+    // 启动即同步到 core（列表请求可能很短就发出，不能只依赖设置页回调）
+    DouyuSite.showReplayRooms = douyuShowReplayRooms.value;
     danmuStrokeWidth.value = LocalStorageService.instance
         .getValue(LocalStorageService.kDanmuStrokeWidth, 4.0);
     danmuTopMargin.value = LocalStorageService.instance
@@ -158,9 +164,20 @@ class AppSettingsController extends GetxController {
   }
 
   var danmuEnable = true.obs;
+
+  /// 斗鱼列表是否显示「未开播·轮播录像」的房间（默认 false = 隐藏）。
+  var douyuShowReplayRooms = false.obs;
   void setDanmuEnable(bool e) {
     danmuEnable.value = e;
     LocalStorageService.instance.setValue(LocalStorageService.kDanmuEnable, e);
+  }
+
+  /// 斗鱼轮播房开关：写存储 + 同步 core 静态（TV 内所有列表都走 core 解析）。
+  void setDouyuShowReplayRooms(bool e) {
+    douyuShowReplayRooms.value = e;
+    LocalStorageService.instance
+        .setValue(LocalStorageService.kDouyuShowReplayRooms, e);
+    DouyuSite.showReplayRooms = e;
   }
 
   var danmuStrokeWidth = 4.0.obs;

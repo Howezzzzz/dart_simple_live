@@ -207,6 +207,24 @@ class SettingsPage extends GetView<SettingsController> {
             },
           ),
         ),
+        AppStyle.vGap24,
+        Obx(
+          () => SettingsItemWidget(
+            foucsNode: controller.douyuReplayFocusNode,
+            autofocus: controller.douyuReplayFocusNode.isFoucsed.value,
+            title: "显示斗鱼轮播房",
+            items: const {
+              0: "关",
+              1: "开",
+            },
+            value:
+                AppSettingsController.instance.douyuShowReplayRooms.value ? 1 : 0,
+            onChanged: (e) {
+              AppSettingsController.instance
+                  .setDouyuShowReplayRooms(e == 1);
+            },
+          ),
+        ),
       ],
     );
   }

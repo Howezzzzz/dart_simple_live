@@ -77,6 +77,9 @@ class LocalStorageService extends GetxService {
   /// 斗鱼：显示全部弹幕（含非粉丝）；关闭则只显示带粉丝牌的发言
   static const String kDouyuShowAllDanmaku = "DouyuShowAllDanmaku";
 
+  /// 斗鱼列表是否显示「未开播·轮播录像」房间（默认 false = 隐藏）
+  static const String kDouyuShowReplayRooms = "DouyuShowReplayRooms";
+
   /// 斗鱼：最低用户等级（低于该等级的弹幕不显示；0=不过滤）
   static const String kDouyuDanmakuMinLevel = "DouyuDanmakuMinLevel";
 

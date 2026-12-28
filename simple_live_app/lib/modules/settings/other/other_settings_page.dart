@@ -59,6 +59,25 @@ class OtherSettingsPage extends GetView<OtherSettingsController> {
           Padding(
             padding: AppStyle.edgeInsetsA12.copyWith(top: 24),
             child: Text(
+              "列表显示",
+              style: Get.textTheme.titleSmall,
+            ),
+          ),
+          SettingsCard(
+            child: Obx(
+              () => SettingsSwitch(
+                value: AppSettingsController.instance.douyuShowReplayRooms.value,
+                title: "显示斗鱼轮播房",
+                subtitle: "开启后列表会显示「未开播·正在轮播录像」的房间；关闭则不显示（下次进入/翻页生效）",
+                onChanged: (e) {
+                  AppSettingsController.instance.setDouyuShowReplayRooms(e);
+                },
+              ),
+            ),
+          ),
+          Padding(
+            padding: AppStyle.edgeInsetsA12.copyWith(top: 24),
+            child: Text(
               "播放器高级设置",
               style: Get.textTheme.titleSmall,
             ),

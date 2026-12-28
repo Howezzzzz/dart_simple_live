@@ -182,6 +182,15 @@ extension AppSettingsControllerSettingGen on AppSettingsController {
     douyuDanmakuMinLevel.value = LocalStorageService.instance.getValue(kDouyuDanmakuMinLevel, 0);
   }
 
+  void setDouyuShowReplayRooms(bool e) {
+    douyuShowReplayRooms.value = e;
+    LocalStorageService.instance.setValue(kDouyuShowReplayRooms, e);
+  }
+
+  void getDouyuShowReplayRooms() {
+    douyuShowReplayRooms.value = LocalStorageService.instance.getValue(kDouyuShowReplayRooms, false);
+  }
+
   void setDanmuEmoticonEnable(bool e) {
     danmuEmoticonEnable.value = e;
     LocalStorageService.instance.setValue(kDanmuEmoticonEnable, e);
@@ -626,6 +635,7 @@ const String kDanmuEnable = "DanmuEnable";
 const String kDanmakuMaskEnable = "DanmakuMaskEnable";
 const String kDouyuShowAllDanmaku = "DouyuShowAllDanmaku";
 const String kDouyuDanmakuMinLevel = "DouyuDanmakuMinLevel";
+const String kDouyuShowReplayRooms = "DouyuShowReplayRooms";
 const String kDanmuEmoticonEnable = "DanmuEmoticonEnable";
 const String kDanmuStrokeWidth = "DanmuStrokeWidth";
 const String kDanmakuFontClamped = "DanmakuFontClamped";

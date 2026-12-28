@@ -65,6 +65,9 @@ class SettingsSyncResource implements SyncResource<Map<String, dynamic>> {
       );
       // 同步后直接更新数值
       await AppSettingsController.instance.init();
+      // init() 带历史幂等守卫（_inited），恢复后实际不会重读；这里手动刷新那些
+      // 「算子在 core 静态字段上」的设置项，否则要重启 app 才生效（阶段3 审查 P2）
+      AppSettingsController.instance.getDouyuShowReplayRooms();
     } catch (e) {
       Log.e("同步用户设置失败：$e", StackTrace.current);
     }
