@@ -2659,6 +2659,8 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge, overlays: SystemUiOverlay.values);
       setPortraitOrientation();
     } else {
+      // 上游 dc82e7dc 移植：退出全屏时解除置顶（旧版「全屏退出后一直显示在前台」）
+      windowManager.setAlwaysOnTop(false);
       // 退回原来的大小
       // 上游 4d41c985 窗口 fix：从 normal->small->full->normal 恢复时记录最大化状态
       if (!smallWindowState.value) {

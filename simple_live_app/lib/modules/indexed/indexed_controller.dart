@@ -29,6 +29,7 @@ class IndexedController extends GetxController {
       switch (items[i].index) {
         case 0:
           Get.put(HomeController());
+          // 旧壳无 RouteNested（re(multi) 系列未同步），保留直接挂页面；本提交对我们的有效增量是 base_controller 的 hasClients 守卫
           pages[i] = const HomePage();
           break;
         case 1:
