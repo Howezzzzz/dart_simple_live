@@ -1,12 +1,12 @@
 {
-    "version": "1.08.136",
-    "version_num": 1008136,
-    "version_desc": "- feat(douyu): **列表可以不再出现「主播未开播、正在轮播录像」的房间** —— 斗鱼分类/推荐列表接口对这类房返回 `rst=3`（实测抽样核对：`rst=3` 的房间用详情接口查全部是 `videoLoop=1`，`rst\n- feat(settings): **新增「显示斗鱼轮播房」开关**（默认关闭 = 不显示）—— 手机端在「其他设置 → 列表显示」，TV 端在「设置 → 播放」；开关改动后下次进列表/翻页生效（不强制刷新当前列表，避免列表跳动）",
+    "version": "1.08.137",
+    "version_num": 1008137,
+    "version_desc": "- fix(desktop): **退出全屏后窗口不再一直置顶**（上游 dc82e7dc 移植）——小窗/全屏来回切之后窗口赖在最前面挡住别的软件的体验修掉\n- fix(app): **底部导航双击回顶部不再崩**（上游 386e8d32 附带）——列表还没挂上滚动容器时跳过回顶操作，消除 hasClients 断言崩溃",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.136/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.136/Slive-1.08.136+1008136-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.137/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.137/Slive-1.08.137+1008137-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "8706e7ec97ef8843539d196de54a093a9bbcbdd74d0b00db694cc2a0bcfa6dd2",
-        "windows": "744c7532c98f09c0908f37a19d00bcceee0a9c51d4fe0cb6b61b69647f868936"
+        "android": "dea92c3e3ca707280f2cdae38b88f673d044f43a97939acf429a5e42941309dc",
+        "windows": "2119da93d30c288a680ea94b1c197573b043c221b1b6e48eb65424cfa8a1c82d"
     }
 }
