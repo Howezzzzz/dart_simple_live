@@ -97,7 +97,7 @@ class WindowService extends GetxService {
             break;
           case WindowCloseRequestedEvent():
             await saveNormalWindowState();
-            onClose();
+            _cleanup();
             break;
           default:
             break;
@@ -177,12 +177,19 @@ class WindowService extends GetxService {
     }
   }
 
-  @override
-  void onClose() {
+  void _cleanup() {
     saveNormalWindowState();
     _moveTimer?.cancel();
     _resizeTimer?.cancel();
-    mainWindow.removeListener(_windowId!);
+    if (_windowId != null) {
+      mainWindow.removeListener(_windowId!);
+      _windowId = null;
+    }
+  }
+
+  @override
+  void onClose() {
+    _cleanup();
     super.onClose();
   }
 }

@@ -2660,6 +2660,7 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge, overlays: SystemUiOverlay.values);
       setPortraitOrientation();
     } else {
+      fullScreenState.value = false;
       // 退回原来的大小
       // 上游 4d41c985 窗口 fix：从 normal->small->full->normal 恢复时记录最大化状态
       if (!smallWindowState.value) {
@@ -2677,7 +2678,6 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
       Log.d('last_window_position:${_lastWindowPosition?.dx}__${_lastWindowPosition?.dy}');
       WindowService.mainWindow.isFullScreen = false;
       WindowService.instance.titleBarHidden.value = false; // 自绘标题栏恢复
-      await WindowService.instance.danmakuFontClamped();
     }
   }
 
