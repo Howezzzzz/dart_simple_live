@@ -14,10 +14,9 @@ import 'package:window_manager/window_manager.dart';
 class WindowService extends GetxService {
   static WindowService get instance => Get.find<WindowService>();
 
-  List<int> _windows = []; // new window->add window.id
   int? _windowId;
 
-  static final Window mainWindow = WindowManager.instance.getCurrent()!;
+  static Window get mainWindow => WindowManager.instance.getCurrent()!;
 
   bool isPIP = false;
   bool isMaxAuto = false;
@@ -97,6 +96,7 @@ class WindowService extends GetxService {
             break;
           case WindowCloseRequestedEvent():
             await saveNormalWindowState();
+            await mainWindow.close();
             break;
           default:
             break;
@@ -177,7 +177,6 @@ class WindowService extends GetxService {
   }
 
   void _cleanup() {
-    saveNormalWindowState();
     _moveTimer?.cancel();
     _resizeTimer?.cancel();
     if (_windowId != null) {
