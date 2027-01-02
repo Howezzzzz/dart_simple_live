@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:simple_live_app/app/app_style.dart';
+import 'package:simple_live_app/app/controller/app_settings_controller.dart';
 import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 import 'indexed_controller.dart';
@@ -18,14 +19,13 @@ class IndexedPage extends GetView<IndexedController> {
         return Scaffold(
           body: Row(
             children: [
-              Visibility(
-                visible: orientation == Orientation.landscape,
-                // 防烧屏位移：常驻侧栏包 PixelShift；外层同底色容器防 3px 露缝
-                child: Container(
-                  color: cs.surface,
-                  child: PixelShift(
-                    child: Obx(
-                      () => NavigationRail(
+              Obx(
+                () => Visibility(
+                  visible: orientation == Orientation.landscape && !AppSettingsController.instance.isLive.value,
+                  child: Container(
+                    color: cs.surface,
+                    child: PixelShift(
+                      child: NavigationRail(
                         selectedIndex: controller.index.value,
                         onDestinationSelected: controller.setIndex,
                         labelType: NavigationRailLabelType.none,
@@ -65,15 +65,13 @@ class IndexedPage extends GetView<IndexedController> {
               ),
             ],
           ),
-          bottomNavigationBar: Visibility(
-            visible: orientation == Orientation.portrait,
-            // 防烧屏位移：常驻底栏包 PixelShift；外层同底色容器（NavigationBar 默认背景
-            // 为 surfaceContainer）防 3px 位移露缝。
-            child: Container(
-              color: cs.surfaceContainer,
-              child: PixelShift(
-                child: Obx(
-                  () => NavigationBar(
+          bottomNavigationBar: Obx(
+            () => Visibility(
+              visible: orientation == Orientation.portrait && !AppSettingsController.instance.isLive.value,
+              child: Container(
+                color: cs.surfaceContainer,
+                child: PixelShift(
+                  child: NavigationBar(
                     selectedIndex: controller.index.value,
                     onDestinationSelected: controller.setIndex,
                     height: 56,

@@ -47,8 +47,16 @@ class AppSettingsController extends GetxController {
   /// 防烧屏位移（OLED）：默认关；开启后常驻 UI 周期性微移（见 utils/pixel_shift.dart）
   @SettingItem(defaultValue: false, key: LocalStorageService.kPixelShiftEnable)
   var pixelShiftEnable = false.obs;
+  @SettingItem(defaultValue: false, key: LocalStorageService.kWindowMaxAuto)
+  var windowMaxAuto = false.obs;
+
+  @SettingItem(defaultValue: false, key: LocalStorageService.kWindowMaxState)
+  var windowMaxState = false.obs;
 
   var firstRun = false;
+
+  // 用于 indexed 页在直播间隐藏侧栏/底栏
+  var isLive = false.obs;
 
   var dbVer = 0;
 
@@ -64,6 +72,8 @@ class AppSettingsController extends GetxController {
     _inited = true;
     getThemeMode();
     getPixelShiftEnable();
+    getWindowMaxAuto();
+    getWindowMaxState();
     firstRun = LocalStorageService.instance.getValue(LocalStorageService.kFirstRun, true);
     getAppSafeEnable();
     getAppAuthorName();
@@ -407,10 +417,6 @@ class AppSettingsController extends GetxController {
   @SettingItem(defaultValue: false, key: LocalStorageService.kVerticalDragLock)
   var verticalDragLock = false.obs;
   
-  // 控制全屏模式是否弹出SC
-  @SettingItem(defaultValue: false, key: 'kAutoShowFullSCEnable')
-  var autoShowFullSCEnable = false.obs;
-
   // 控制全屏模式是否弹出SC
   @SettingItem(defaultValue: false, key: 'kAutoShowFullSCEnable')
   var autoShowFullSCEnable = false.obs;

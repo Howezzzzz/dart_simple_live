@@ -72,6 +72,9 @@ class RoutePath {
   /// 从账号同步关注的主播
   static const kFollowSync = "/settings/account/follow_sync";
 
+  /// 从账号同步关注的主播
+  static const kFollowSync = "/settings/account/follow_sync";
+
   /// 数据同步
   static const kLocalSync = "/local_sync";
 

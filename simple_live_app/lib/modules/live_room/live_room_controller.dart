@@ -196,6 +196,7 @@ class LiveRoomController extends PlayerController with WidgetsBindingObserver {
 
   @override
   void onInit() {
+    AppSettingsController.instance.isLive.value = true;
     WidgetsBinding.instance.addObserver(this);
     if (FollowService.instance.followList.isEmpty) {
       FollowService.instance.loadData();
@@ -1811,6 +1812,7 @@ ${error?.stackTrace}''');
     DanmakuEmoticonRenderer.clearCache();
     rustDanmakuMask.dispose();
     _unregisterHotkey();
+    AppSettingsController.instance.isLive.value = false;
     super.onClose();
   }
 }
