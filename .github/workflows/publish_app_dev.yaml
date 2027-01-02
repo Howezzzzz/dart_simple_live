@@ -35,6 +35,8 @@ jobs:
       - name: pub get
         working-directory: simple_live_app
         run: flutter pub get
+
+      - name: analyze（error 级硬门禁）
         working-directory: simple_live_app
         run: |
           flutter analyze lib test tool > /tmp/an.txt 2>&1 || true
