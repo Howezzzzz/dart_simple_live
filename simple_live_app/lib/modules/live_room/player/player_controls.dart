@@ -19,7 +19,6 @@ import 'package:simple_live_app/services/follow_service.dart';
 import 'package:simple_live_app/widgets/desktop_refresh_button.dart';
 import 'package:simple_live_app/widgets/follow_user_item.dart';
 import 'package:simple_live_app/widgets/net_image.dart';
-import 'package:window_manager/window_manager.dart';
 import 'package:simple_live_app/services/window_service.dart';
 
 Widget playerControls(

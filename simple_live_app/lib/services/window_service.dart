@@ -15,6 +15,7 @@ class WindowService extends GetxService {
   static WindowService get instance => Get.find<WindowService>();
 
   List<int> _windows = [];
+  List<int> _windows = []; // new window->add window.id
   int? _windowId;
 
   static final Window mainWindow = WindowManager.instance.getCurrent()!;
@@ -97,7 +98,6 @@ class WindowService extends GetxService {
             break;
           case WindowCloseRequestedEvent():
             await saveNormalWindowState();
-            _cleanup();
             break;
           default:
             break;

@@ -1,6 +1,5 @@
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:window_manager/window_manager.dart';
 
 import 'package:simple_live_app/services/window_service.dart';
 
