@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:floating/floating.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:simple_live_app/services/window_service.dart';
 import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
@@ -217,47 +218,170 @@ class LiveRoomPage extends GetView<LiveRoomController> {
     );
   }
 
-  Widget buildTabletUI(BuildContext context) {
+  Widget buildTabletUI(BuildContext context, {bool showOverlayBar = false}) {
+    // 安卓/桌面横屏沉浸式（edgeToEdge）：body 画到状态栏后面，右侧面板顶部内容需要垫开状态栏高度
+    // （与 buildVideoTopBar 同口径）。非沉浸式（有一体 AppBar）时 = 0，不重复垫。
+    final topInset = showOverlayBar ? MediaQuery.paddingOf(context).top : 0.0;
     return Column(
       children: [
         Expanded(
-          child: Row(
-            children: [
-              Expanded(
-                child: buildMediaPlayer(),
-              ),
-              Obx(
-                () => TweenAnimationBuilder<double>(
-                  tween: Tween<double>(
-                    end: controller.showMessagePanel.value ? 300 : 0,
-                  ),
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.fastOutSlowIn,
-                  builder: (context, width, child) {
-                    return SizedBox(
-                      width: width,
-                      child: child,
-                    );
-                  },
-                  child: OverflowBox(
-                    alignment: Alignment.centerLeft,
-                    minWidth: 300,
-                    maxWidth: 300,
-                    child: SizedBox(
-                      width: 300,
-                      child: Column(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return Obx(
+                () {
+                  final settings = AppSettingsController.instance;
+                  // **单帧派生**（判定与渲染同源；2026-10-21 rev.5）：
+                  // 用户意图宽 = messagePanelWidth（0~800，0 = 收起）；自动模式 = autoFitWindowWidth。
+                  final layout = computePanelLayout(
+                    contentWidth: constraints.maxWidth,
+                    playerHeight: constraints.maxHeight,
+                    videoWidth: controller.videoWidthRx.value.toDouble(),
+                    videoHeight: controller.videoHeightRx.value.toDouble(),
+                    manualWidth: settings.messagePanelWidth.value,
+                    autoMode: settings.autoFitWindowWidth.value && !controller.panelManualOverride,
+                    forceSplit: controller.panelLayoutOverride == LiveRoomController.kPanelOverrideSplit,
+                    forceOverlay: controller.panelLayoutOverride == LiveRoomController.kPanelOverrideOverlay,
+                    overlayActive: controller.panelOverlayActive && !controller.panelDragActive,
+                    scaleMode: settings.scaleMode.value,
+                    aspectByUser: settings.aspectByUser.value,
+                  );
+                  // 普通字段（非 Rx）：build 期写入仅作"下一次判定的滞回记忆"，不触发重建
+                  controller.panelOverlayActive = layout.overlay;
+                  // 长按画面：用**当帧布局**决定（非全屏 + 覆盖式收起 → 划出弹幕栏；否则关注列表）
+                  controller.videoLongPressHandler = () {
+                    if (controller.lockControlsState.value) return;
+                    if (layout.overlay && !controller.panelOverlayOpen.value) {
+                      controller.panelOverlayOpen.value = true;
+                      Log.d('[长按] 划出弹幕栏');
+                      return;
+                    }
+                    showFollowUser(controller);
+                  };
+                  final overlay = layout.overlay;
+                  final renderW = layout.renderW;
+                  final openOverlay = controller.panelOverlayOpen.value;
+                  // 上游 99c0db9/50a879b：消息面板折叠状态（F11 / 底栏折叠按钮切换）。
+                  // false 时收起右侧面板（分栏面板/覆盖面板一并收起），把画面让给视频。
+                  final panelVisible = controller.showMessagePanel.value;
+                  // 订阅「重算信号」：用户动作（如点「分栏」）后自增即触发本 Obx 重算
+                  // （普通字段 panelOverlayActive/panelManualOverride 改不动 UI，见控制器注释）
+                  final panelEpoch = controller.panelLayoutEpoch.value;
+                  if (settings.logEnable.value) {
+                    Log.d('panelOverlay content=${constraints.maxWidth.toStringAsFixed(0)} '
+                        'playerH=${constraints.maxHeight.toStringAsFixed(0)} '
+                        'video=${controller.videoWidthRx.value}x${controller.videoHeightRx.value} '
+                        'manual=${settings.messagePanelWidth.value.toStringAsFixed(0)} '
+                        'auto=${settings.autoFitWindowWidth.value} epoch=$panelEpoch $layout');
+                  }
+                  if (!overlay && controller.panelOverlayOpen.value) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      controller.panelOverlayOpen.value = false;
+                    });
+                  }
+                  return Stack(
+                    children: [
+                      Row(
                         children: [
-                          buildUserProfile(context),
-                          buildMessageArea(),
+                          Expanded(
+                            // 视频窗格整体接长按：贴底后上方黑边区没有媒体组件的手势层（Howe 2026-10-22）
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.translucent,
+                              onLongPress: () {
+                                if (controller.lockControlsState.value) return;
+                                final h = controller.videoLongPressHandler;
+                                if (h != null) {
+                                  h();
+                                } else {
+                                  showFollowUser(controller);
+                                }
+                              },
+                              child: buildMediaPlayer(),
+                            ),
+                          ),
+                          if (!overlay && panelVisible)
+                            SizedBox(
+                              width: renderW,
+                              child: Container(
+                                color: Theme.of(context).cardColor,
+                                // 沉浸式下垫开状态栏：否则「用户信息」压在系统状态栏上（与覆盖式弹幕栏同一问题）
+                                child: Padding(
+                                  padding: EdgeInsets.only(top: topInset),
+                                  child: Column(
+                                    children: [
+                                      _buildPanelFormBar(context),
+                                      buildUserProfile(context),
+                                      buildMessageArea(),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                         ],
                       ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+                      // 覆盖层展开时，点击画面空白处直接收起弹幕栏（Howe 2026-10-21）：
+                      // 置于顶栏之前（不挡顶栏按钮）、只在视频区（覆盖层左侧）生效；收起后恢复正常点击
+                      if (overlay && openOverlay && panelVisible)
+                        Positioned(
+                          key: const ValueKey('overlayTapCatcher'), // 固定身份：避免插入/移除时兄弟元素错位（弹幕栏动画失效）
+                          left: 0,
+                          top: 0,
+                          bottom: 0,
+                          right: layout.overlayW,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.translucent,
+                            onTap: () => controller.panelOverlayOpen.value = false,
+                          ),
+                        ),
+                      // 沉浸式：顶栏叠在画面顶部（不覆盖右侧弹幕栏）
+                      if (showOverlayBar)
+                        AnimatedPositioned(
+                          key: const ValueKey('videoTopBar'), // 固定身份：防插入兄弟时状态重置
+                          left: 0,
+                          top: (controller.showControlsState.value && !controller.lockControlsState.value)
+                              ? 0
+                              : -(64 + MediaQuery.paddingOf(context).top),
+                          // 右边界对齐面板左缘（原来是 renderW+8，把 8px 拖拽手柄那一竖条露在顶栏渐变之外 → Windows 桌面恒分栏，能看见一条未压暗的竖缝，Howe 2026-10-24）；
+                          // 手柄在本顶栏之后绘制，照样可拖，不受影响
+                          right: (overlay || !panelVisible) ? 0.0 : renderW,
+                          duration: const Duration(milliseconds: 200),
+                          child: MouseRegion(
+                            // 鼠标移到顶栏上等同移到画面上：唤出并重新计时
+                            onHover: (_) => controller.showControls(),
+                            child: GestureDetector(
+                              onTap: controller.onTap,
+                              child: buildVideoTopBar(context),
+                            ),
+                          ),
+                        ),
+                      // 覆盖层置于顶栏之后（否则顶栏会压住其关闭按钮）；宽度夹逼防遮满画面
+                      if (overlay && panelVisible) _buildOverlayPanel(context, layout.overlayW, topInset),
+                      // 手柄**常驻且始终最后绘制**（同一 Element，翻转时不丢手势）：
+                      // 分栏 → 贴面板左缘；覆盖式展开 → 贴覆盖层左缘（照样能拖）
+                      // 2026-10-22 Howe：**覆盖式收起态不放手柄**——它贴屏幕最右缘会抢安卓边缘返回手势（右缘左滑变拖宽）
+                      if (!(overlay && !openOverlay) && panelVisible)
+                        Positioned(
+                          key: const ValueKey('panelHandle'), // 固定身份
+                          right: !overlay ? renderW : layout.overlayW,
+                          top: 0,
+                          bottom: 0,
+                          child: buildPanelResizeHandle(
+                            context,
+                            wide: overlay,
+                            // available=0（尺寸未就绪）时不钳制，避免误把宽度拖成 0
+                            dragCap: (overlay && layout.available > 0) ? layout.available : null,
+                            // auto 分栏时把当前渲染宽传给拖拽起点（防切手动第一帧跳变）
+                            dockFrom: (!overlay && settings.autoFitWindowWidth.value) ? layout.renderW : null,
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              );
+            },
           ),
         ),
+        // 上游 99c0db9/50a879b：底栏随「控制栏显示 or 消息面板展开」存在（沉浸式自动收起）；
+        // 末位新增折叠按钮（F11 同效）。我方保留中缝居中标题。
         Obx(
           () => AnimatedSize(
             duration: const Duration(milliseconds: 200),
@@ -278,69 +402,92 @@ class LiveRoomPage extends GetView<LiveRoomController> {
                     ),
                     child: Row(
                       children: [
-                        TextButton.icon(
-                          style: TextButton.styleFrom(
-                            textStyle: const TextStyle(fontSize: 14),
-                          ),
-                          onPressed: controller.refreshRoom,
-                          icon: const Icon(Remix.refresh_line),
-                          label: const Text("刷新"),
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  textStyle: const TextStyle(fontSize: 14),
+                ),
+                onPressed: controller.refreshRoom,
+                icon: const Icon(Remix.refresh_line),
+                label: const Text("刷新"),
+              ),
+              Obx(
+                () => controller.followed.value
+                    ? TextButton.icon(
+                        style: TextButton.styleFrom(
+                          textStyle: const TextStyle(fontSize: 14),
                         ),
-                        Obx(
-                          () => controller.followed.value
-                              ? TextButton.icon(
-                                  style: TextButton.styleFrom(
-                                    textStyle: const TextStyle(fontSize: 14),
-                                  ),
-                                  onPressed: controller.removeFollowUser,
-                                  icon: const Icon(Remix.heart_fill),
-                                  label: const Text("取消关注"),
-                                )
-                              : TextButton.icon(
-                                  style: TextButton.styleFrom(
-                                    textStyle: const TextStyle(fontSize: 14),
-                                  ),
-                                  onPressed: controller.followUser,
-                                  icon: const Icon(Remix.heart_line),
-                                  label: const Text("关注"),
-                                ),
+                        onPressed: controller.removeFollowUser,
+                        icon: const Icon(Remix.heart_fill),
+                        label: const Text("取消关注"),
+                      )
+                    : TextButton.icon(
+                        style: TextButton.styleFrom(
+                          textStyle: const TextStyle(fontSize: 14),
                         ),
-                        const Expanded(child: Center()),
-                        TextButton.icon(
-                          style: TextButton.styleFrom(
-                            textStyle: const TextStyle(fontSize: 14),
-                          ),
-                          onPressed: controller.share,
-                          icon: const Icon(Remix.share_line),
-                          label: const Text("分享"),
-                        ),
-                        (Platform.isWindows || Platform.isLinux)
-                            ? TextButton.icon(
-                                style: TextButton.styleFrom(
-                                  textStyle: const TextStyle(fontSize: 14),
-                                ),
-                                onPressed: controller.visitWebLive,
-                                icon: const Icon(Remix.chrome_fill),
-                                label: const Text("浏览器打开"),
-                              )
-                            : TextButton.icon(
-                                style: TextButton.styleFrom(
-                                  textStyle: const TextStyle(fontSize: 14),
-                                ),
-                                onPressed: controller.copyUrl,
-                                icon: const Icon(Remix.file_copy_line),
-                                label: const Text("复制链接"),
-                              ),
+                        onPressed: controller.followUser,
+                        icon: const Icon(Remix.heart_line),
+                        label: const Text("关注"),
+                      ),
+              ),
+              // 标题居中显示（Howe 2026-10-31）：顶栏标题保留，底栏中缝再放一份居中的标题
+              Expanded(
+                child: Obx(
+                  () => Center(
+                    child: Text(
+                      controller.detail.value?.title ?? "直播间",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  textStyle: const TextStyle(fontSize: 14),
+                ),
+                onPressed: controller.share,
+                icon: const Icon(Remix.share_line),
+                label: const Text("分享"),
+              ),
+              (Platform.isWindows || Platform.isLinux)
+                  ? TextButton.icon(
+                      style: TextButton.styleFrom(
+                        textStyle: const TextStyle(fontSize: 14),
+                      ),
+                      onPressed: controller.visitWebLive,
+                      icon: const Icon(Remix.chrome_fill),
+                      label: const Text("浏览器打开"),
+                    )
+                  : TextButton.icon(
+                      style: TextButton.styleFrom(
+                        textStyle: const TextStyle(fontSize: 14),
+                      ),
+                      onPressed: controller.copyUrl,
+                      icon: const Icon(Remix.file_copy_line),
+                      label: const Text("复制链接"),
+                    ),
+                        // 折叠/展开：桌面 = 窗口全屏 toggle（与 F11 / 底部「窗口全屏」统一）；移动端 = 折叠消息面板
                         Obx(
                           () => IconButton(
-                            icon: controller.showMessagePanel.value
-                                ? Icon(Icons.chevron_right)
-                                : Icon(Icons.chevron_left),
-                            onPressed: () => controller.setShowMessagePanel(),
+                            tooltip: (!Platform.isAndroid && !Platform.isIOS)
+                                ? (controller.windowFillState.value ? "退出窗口全屏" : "收起面板（窗口全屏）")
+                                : (controller.showMessagePanel.value ? "收起面板" : "展开面板"),
+                            icon: (Platform.isAndroid || Platform.isIOS)
+                                ? (controller.showMessagePanel.value
+                                    ? const Icon(Icons.chevron_right)
+                                    : const Icon(Icons.chevron_left))
+                                : (controller.windowFillState.value
+                                    ? const Icon(Icons.close_fullscreen)
+                                    : const Icon(Icons.open_in_full)),
+                            onPressed: () => (!Platform.isAndroid && !Platform.isIOS)
+                                ? controller.toggleWindowFill()
+                                : controller.setShowMessagePanel(),
                           ),
                         ),
-                      ],
-                    ),
+            ],
+          ),
                   )
                 : const SizedBox(width: double.infinity, height: 0),
           ),
@@ -349,8 +496,6 @@ class LiveRoomPage extends GetView<LiveRoomController> {
       ],
     );
   }
-
-
 
   Widget buildPhoneUI(BuildContext context) {
     // 竖屏无分栏/覆盖层：清掉横屏残留的覆盖记忆（防长按误触发“划出弹幕栏”）
