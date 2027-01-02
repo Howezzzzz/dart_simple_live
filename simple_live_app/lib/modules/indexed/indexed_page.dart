@@ -68,25 +68,24 @@ class IndexedPage extends GetView<IndexedController> {
           bottomNavigationBar: Obx(
             () => Visibility(
               visible: orientation == Orientation.portrait && !AppSettingsController.instance.isLive.value,
-            // 防烧屏位移：常驻底栏包 PixelShift；外层同底色容器（NavigationBar 默认背景
-            // 为 surfaceContainer）防 3px 位移露缝。
-            child: Container(
-              color: cs.surfaceContainer,
-              child: PixelShift(
-                child: Obx(
-                  () => NavigationBar(
-                    selectedIndex: controller.index.value,
-                    onDestinationSelected: controller.setIndex,
-                    height: 56,
-                    labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
-                    destinations: controller.items
-                        .map(
-                          (item) => NavigationDestination(
-                            icon: Icon(item.iconData),
-                            label: item.title,
-                          ),
-                        )
-                        .toList(),
+              child: Container(
+                color: cs.surfaceContainer,
+                child: PixelShift(
+                  child: Obx(
+                    () => NavigationBar(
+                      selectedIndex: controller.index.value,
+                      onDestinationSelected: controller.setIndex,
+                      height: 56,
+                      labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+                      destinations: controller.items
+                          .map(
+                            (item) => NavigationDestination(
+                              icon: Icon(item.iconData),
+                              label: item.title,
+                            ),
+                          )
+                          .toList(),
+                    ),
                   ),
                 ),
               ),
