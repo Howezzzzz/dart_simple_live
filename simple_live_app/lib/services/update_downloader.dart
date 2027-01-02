@@ -295,9 +295,6 @@ class UpdateDownloader {
     }
     // open_filex 不可用时降级：仅记录路径，由调用方引导用户手动打开
     Log.i('update_downloader: downloaded to $path');
-    if (r.type != ResultType.done) {
-      throw UpdateDownloadException('无法打开安装包（${r.message}）');
-    }
   }
 
   /// Android：是否已允许安装未知来源应用（API 26+ 查询）。

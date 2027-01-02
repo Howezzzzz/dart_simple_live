@@ -159,7 +159,7 @@ class LiveRoomPage extends GetView<LiveRoomController> {
                   ),
                   actions: buildAppbarActions(context),
                 ),
-          body: tablet ? buildTabletUI(context, showOverlayBar: overlayBar) : buildPhoneUI(context),
+          body: tablet ? buildTabletUI(context) : buildPhoneUI(context),
         );
         // 沉浸式（视频延伸到状态栏后）：浅色状态栏图标；非沉浸式保持主题/全局设置不动
         if (!overlayBar) return scaffold;

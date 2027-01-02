@@ -52,7 +52,7 @@ class CustomTitleBar extends StatelessWidget {
                   ),
                   _WindowButton(
                     icon: Icons.remove,
-                    onTap: () => windowManager.minimize(),
+                    onTap: () => WindowService.mainWindow.minimize(),
                   ),
                   Obx(
                     () => _WindowButton(
@@ -60,10 +60,10 @@ class CustomTitleBar extends StatelessWidget {
                           ? Icons.filter_none
                           : Icons.crop_square,
                       onTap: () async {
-                        if (await windowManager.isMaximized()) {
-                          await windowManager.unmaximize();
+                        if (WindowService.mainWindow.isMaximized) {
+                          WindowService.mainWindow.unmaximize();
                         } else {
-                          await windowManager.maximize();
+                          WindowService.mainWindow.maximize();
                         }
                       },
                     ),
@@ -71,7 +71,7 @@ class CustomTitleBar extends StatelessWidget {
                   _WindowButton(
                     icon: Icons.close,
                     isClose: true,
-                    onTap: () => windowManager.close(),
+                    onTap: () => WindowService.mainWindow.close(),
                   ),
                   const SizedBox(width: 4),
                 ],
