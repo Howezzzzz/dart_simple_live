@@ -15,6 +15,7 @@ import 'package:media_kit_video/media_kit_video.dart';
 import 'package:canvas_danmaku/canvas_danmaku.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:simple_live_app/app/event_bus.dart';
+import 'package:simple_live_app/app/shell/window_header_controller.dart';
 import 'package:simple_live_app/services/window_service.dart';
 import 'package:volume_controller/volume_controller.dart';
 import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
@@ -2668,19 +2669,18 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
       }
       if (windowMaxState.value) await windowManager.maximize();
       if (_lastWindowSize != null) {
-        await windowManager.setSize(_lastWindowSize!);
+        WindowService.mainWindow.setSize(_lastWindowSize!.toNative(), false);
       }
       if (_lastWindowPosition != null) {
-        await windowManager.setPosition(_lastWindowPosition!);
+        WindowService.mainWindow.position = _lastWindowPosition!.toNative();
       }
+      WindowService.instance.danmakuFontClamped();
       Log.d('last_window_size:${_lastWindowSize?.width}__${_lastWindowSize?.height}');
       Log.d('last_window_position:${_lastWindowPosition?.dx}__${_lastWindowPosition?.dy}');
       windowManager.setFullScreen(false);
       WindowService.instance.titleBarHidden.value = false; // 自绘标题栏恢复
       await WindowService.instance.danmakuFontClamped();
     }
-    fullScreenState.value = false;
-    //danmakuController?.clear();
   }
 
   /// 进入窗口全屏：画面占满整个软件窗口（不改变系统级窗口状态；隐藏根层自绘标题栏→画面顶到最上）
@@ -2758,8 +2758,8 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
       WindowService.instance.isPIP = smallWindowState.value;
       // 进入小窗会自动恢复默认弹幕大小
       // 读取窗口大小
-      _lastWindowSize = await windowManager.getSize();
-      _lastWindowPosition = await windowManager.getPosition();
+      _lastWindowSize = WindowService.mainWindow.size.toSize();
+      _lastWindowPosition = WindowService.mainWindow.position.toOffset();
       Log.d('last_window_size:${_lastWindowSize?.width}__${_lastWindowSize?.height}');
       Log.d('last_window_position:${_lastWindowPosition?.dx}__${_lastWindowPosition?.dy}');
       WindowService.instance.titleBarHidden.value = true; // 自绘标题栏隐藏（小窗）
@@ -2772,14 +2772,14 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
       var pHeight = AppSettingsController.instance.windowPipHeight.value;
       // 横屏还是竖屏
       if (height < width) {
-        windowManager.setSize(Size(pWidth, pHeight));
-        windowManager.setPosition(Offset(px, py));
+        WindowService.mainWindow.setSize(Size(pWidth, pHeight).toNative(), false);
+        WindowService.mainWindow.position = Offset(px, py).toNative();
       } else {
-        windowManager.setSize(Size(pHeight, pWidth));
-        windowManager.setPosition(Offset(px, py));
+        WindowService.mainWindow.setSize(Size(pHeight, pWidth).toNative(), false);
+        WindowService.mainWindow.position = Offset(px, py).toNative();
       }
 
-      windowManager.setAlwaysOnTop(true);
+      WindowService.mainWindow.isAlwaysOnTop = true;
     }
   }
 
