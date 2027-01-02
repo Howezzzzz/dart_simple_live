@@ -1,12 +1,12 @@
 {
-    "version": "1.08.135",
-    "version_num": 1008135,
-    "version_desc": "- feat(ui): **播放页长按弹窗新增「观看历史」页签**——「关注列表 / 观看历史」两页签可切，记住上次停留的页签；历史项带平台图标与最近观看时间，点击直接进房（仅横屏/桌面弹窗；竖屏底部弹层保持原样）\n- fix(tv): **抖音搜索支持直接填房间号/URL**——输入整段直播链接或房间号也能直接进房，不再只能靠搜关键字\n- fix(tv): **判离线前先校验**——直播结束/切流时先查直播状态、必要重试流地址，不再一瞬误判「主播已下播」",
+    "version": "1.08.136",
+    "version_num": 1008136,
+    "version_desc": "- feat(douyu): **列表可以不再出现「主播未开播、正在轮播录像」的房间** —— 斗鱼分类/推荐列表接口对这类房返回 `rst=3`（实测抽样核对：`rst=3` 的房间用详情接口查全部是 `videoLoop=1`，`rst\n- feat(settings): **新增「显示斗鱼轮播房」开关**（默认关闭 = 不显示）—— 手机端在「其他设置 → 列表显示」，TV 端在「设置 → 播放」；开关改动后下次进列表/翻页生效（不强制刷新当前列表，避免列表跳动）",
     "prerelease": true,
     "download_url": "https://github.com/Howezzzzz/dart_simple_live/releases",
     "download_urls": {
-        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.135/app-arm64-v8a-release.apk",
-        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.135/Slive-1.08.135+1008135-windows-setup.exe"
+        "android": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.136/app-arm64-v8a-release.apk",
+        "windows": "https://github.com/Howezzzzz/dart_simple_live/releases/download/v1.08.136/Slive-1.08.140+1008140-windows-setup.exe"
     },
     "mirror_prefixes": [
         "https://gh-proxy.com/",
@@ -14,7 +14,7 @@
         "https://ghproxy.cc/"
     ],
     "download_sha256": {
-        "android": "ba205353008315bf38edd3a2c3e784a856d9b498108a864b4adafc8feac4c1aa",
-        "windows": "c56145e8e0ffdf8dcd6c7ae8d2edd7a78b3499c2a2fc1597a4ee3c4a7ca51d8f"
+        "android": "494edc0bba5f2994abd55a8f704ece8b6437ff51d6ba19c1415d6383789ff5f4",
+        "windows": "28d6ea30faf7a779d094f2091d144cee59818d889a69c83627c4ee7fb5bea7ee"
     }
 }
