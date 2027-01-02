@@ -646,6 +646,17 @@ class LiveRoomPage extends GetView<LiveRoomController> {
                         style: TextButton.styleFrom(
                           textStyle: const TextStyle(fontSize: 14),
                         ),
+                        onPressed: controller.removeFollowUser,
+                        icon: const Icon(Remix.heart_fill),
+                        label: const Text("取消关注"),
+                      )
+                    : TextButton.icon(
+                        style: TextButton.styleFrom(
+                          textStyle: const TextStyle(fontSize: 14),
+                        ),
+                        onPressed: controller.followUser,
+                        icon: const Icon(Remix.heart_line),
+                        label: const Text("关注"),
                       ),
               ),
               // 标题居中显示（Howe 2026-10-31）：顶栏标题保留，底栏中缝再放一份居中的标题
