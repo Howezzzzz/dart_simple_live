@@ -42,7 +42,8 @@ Widget playerControls(
 
 Widget buildDragToMoveArea({required Widget child}) {
   return (!Platform.isAndroid && !Platform.isIOS)
-      ? DragToMoveArea(
+      ? GestureDetector(
+          onPanStart: (_) => WindowService.mainWindow.startDragging(),
           child: child,
         )
       : child;

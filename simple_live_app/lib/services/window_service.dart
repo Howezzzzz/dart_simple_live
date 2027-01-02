@@ -14,7 +14,6 @@ import 'package:window_manager/window_manager.dart';
 class WindowService extends GetxService {
   static WindowService get instance => Get.find<WindowService>();
 
-  List<int> _windows = [];
   List<int> _windows = []; // new window->add window.id
   int? _windowId;
 
