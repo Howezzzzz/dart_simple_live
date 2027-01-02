@@ -40,14 +40,6 @@ class AppNavigator {
     _go(RoutePath.kCategoryDetail, arguments: [site, category]);
   }
 
-  /// 跳转至直播间
-  static void toLiveRoomDetail({required Site site, required String roomId}) async {
-    // 不再提示
-    Get.toNamed(RoutePath.kLiveRoomDetail, arguments: site, parameters: {
-      "roomId": roomId,
-    });
-  }
-
   static Future toQRCoreLogin({required Account account}) async {
     Get.toNamed(RoutePath.kAccountQRLogin, arguments: account);
   }

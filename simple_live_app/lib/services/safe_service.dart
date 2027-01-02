@@ -12,23 +12,6 @@ import 'package:simple_live_app/services/secure_store_service.dart';
 class SafeService extends GetxService {
   static SafeService get instance => Get.find<SafeService>();
 
-  /// 静态解密：返回新 Account 列表，不改写入参（对应 ISS-212 回归测试）。
-  static Future<List<Account>> decodeAccounts(List<Account> accounts, String key) async {
-    final out = <Account>[];
-    for (final a in accounts) {
-      var cred = a.credential;
-      try {
-        if (cred.isNotEmpty) {
-          cred = await AesUtils.decrypt(cred, key);
-        }
-      } catch (_) {
-        // 解密失败保持原文
-      }
-      out.add(a.copyWith(credential: cred));
-    }
-    return out;
-  }
-
   /// 安全模式哨兵：校验「密钥 ↔ 数据」是否配套（来自 Constant，单一来源，见 ISS-223）
   static const String kSafeMarker = Constant.kSafeMarker;
 
