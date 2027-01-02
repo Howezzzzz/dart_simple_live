@@ -19,14 +19,13 @@ class IndexedPage extends GetView<IndexedController> {
         return Scaffold(
           body: Row(
             children: [
-              Visibility(
-                visible: orientation == Orientation.landscape && !AppSettingsController.instance.isLive.value,
-                // 防烧屏位移：常驻侧栏包 PixelShift；外层同底色容器防 3px 露缝
-                child: Container(
-                  color: cs.surface,
-                  child: PixelShift(
-                    child: Obx(
-                      () => NavigationRail(
+              Obx(
+                () => Visibility(
+                  visible: orientation == Orientation.landscape && !AppSettingsController.instance.isLive.value,
+                  child: Container(
+                    color: cs.surface,
+                    child: PixelShift(
+                      child: NavigationRail(
                         selectedIndex: controller.index.value,
                         onDestinationSelected: controller.setIndex,
                         labelType: NavigationRailLabelType.none,
@@ -66,8 +65,9 @@ class IndexedPage extends GetView<IndexedController> {
               ),
             ],
           ),
-          bottomNavigationBar: Visibility(
-            visible: orientation == Orientation.portrait && !AppSettingsController.instance.isLive.value,
+          bottomNavigationBar: Obx(
+            () => Visibility(
+              visible: orientation == Orientation.portrait && !AppSettingsController.instance.isLive.value,
             // 防烧屏位移：常驻底栏包 PixelShift；外层同底色容器（NavigationBar 默认背景
             // 为 surfaceContainer）防 3px 位移露缝。
             child: Container(
