@@ -54,7 +54,8 @@ class AppSettingsController extends GetxController {
   @SettingItem(defaultValue: false, key: LocalStorageService.kWindowMaxState)
   var windowMaxState = false.obs;
 
-  var firstRun = false;
+  // 用于 indexed 页在直播间隐藏侧栏/底栏
+  var isLive = false.obs;
 
   var dbVer = 0;
 

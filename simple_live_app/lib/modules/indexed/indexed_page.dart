@@ -19,7 +19,7 @@ class IndexedPage extends GetView<IndexedController> {
           body: Row(
             children: [
               Visibility(
-                visible: orientation == Orientation.landscape,
+                visible: orientation == Orientation.landscape && !AppSettingsController.instance.isLive.value,
                 // 防烧屏位移：常驻侧栏包 PixelShift；外层同底色容器防 3px 露缝
                 child: Container(
                   color: cs.surface,
@@ -66,7 +66,7 @@ class IndexedPage extends GetView<IndexedController> {
             ],
           ),
           bottomNavigationBar: Visibility(
-            visible: orientation == Orientation.portrait,
+            visible: orientation == Orientation.portrait && !AppSettingsController.instance.isLive.value,
             // 防烧屏位移：常驻底栏包 PixelShift；外层同底色容器（NavigationBar 默认背景
             // 为 surfaceContainer）防 3px 位移露缝。
             child: Container(

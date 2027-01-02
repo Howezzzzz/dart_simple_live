@@ -195,7 +195,7 @@ class LiveRoomPage extends GetView<LiveRoomController> {
             IconButton(
               tooltip: "返回",
               icon: const Icon(Icons.arrow_back, color: Colors.white),
-              onPressed: () => Get.back(),
+              onPressed: () => Navigator.of(context).maybePop(),
             ),
             Expanded(
               child: Obx(
