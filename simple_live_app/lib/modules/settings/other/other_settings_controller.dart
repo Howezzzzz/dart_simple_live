@@ -199,7 +199,7 @@ class OtherSettingsController extends BaseController {
         allowedExtensions: ['json'],
         type: FileType.custom,
       );
-      if (file == null || file.files.isEmpty) {
+      if (file == null || file.path == null || file.path!.isEmpty) {
         return;
       }
       final filePath = file.path;

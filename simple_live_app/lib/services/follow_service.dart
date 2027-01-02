@@ -693,7 +693,7 @@ class FollowService extends GetxService {
         type: FileType.custom,
         allowedExtensions: ['json'],
       );
-      if (file == null || file.files.isEmpty) {
+      if (file == null || file.path == null || file.path!.isEmpty) {
         return;
       }
       final path = file.path;
