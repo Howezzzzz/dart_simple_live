@@ -18,6 +18,7 @@ import 'package:simple_live_app/app/app_style.dart';
 import 'package:simple_live_app/app/controller/app_settings_controller.dart';
 import 'package:simple_live_app/app/event_bus.dart';
 import 'package:simple_live_app/app/log.dart';
+import 'package:simple_live_app/app/shell/window_header_controller.dart';
 import 'package:simple_live_app/app/utils.dart';
 import 'package:simple_live_app/app/utils/listen_fourth_button.dart';
 import 'package:simple_live_app/app/utils/pixel_shift.dart';
@@ -44,7 +45,6 @@ import 'package:simple_live_app/services/window_service.dart';
 import 'package:simple_live_app/rust/frb_generated.dart';
 import 'package:simple_live_app/widgets/status/app_loadding_widget.dart';
 import 'package:simple_live_core/simple_live_core.dart';
-import 'package:window_manager/window_manager.dart';
 
 import 'package:simple_live_app/widgets/custom_title_bar.dart';
 
@@ -100,7 +100,6 @@ Future initWindow() async {
   if (!(Platform.isMacOS || Platform.isWindows || Platform.isLinux)) {
     return;
   }
-  await windowManager.ensureInitialized();
   WindowService.instance.init();
 }
 
@@ -260,8 +259,8 @@ class MyApp extends StatelessWidget {
                           // ESC退出全屏
                           // 如果处于全屏状态，退出全屏
                           if (!Platform.isAndroid && !Platform.isIOS) {
-                            if (await windowManager.isFullScreen()) {
-                              await windowManager.setFullScreen(false);
+                            if (WindowService.mainWindow.isFullScreen) {
+                              WindowService.mainWindow.isFullScreen = false;
                               EventBus.instance.emit(EventBus.kEscapePressed, 0);
                               return;
                             }

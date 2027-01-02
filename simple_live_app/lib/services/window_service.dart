@@ -1,7 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:simple_live_app/app/constant.dart';
 import 'package:simple_live_app/app/controller/app_settings_controller.dart';
 import 'package:simple_live_app/app/event_bus.dart';
@@ -10,8 +11,13 @@ import 'package:simple_live_app/app/utils.dart';
 import 'package:simple_live_app/services/local_storage_service.dart';
 import 'package:window_manager/window_manager.dart';
 
-class WindowService extends GetxService implements WindowListener {
+class WindowService extends GetxService {
   static WindowService get instance => Get.find<WindowService>();
+
+  List<int> _windows = []; // new window->add window.id
+  int? _windowId;
+
+  static final Window mainWindow = WindowManager.instance.getCurrent()!;
 
   bool isPIP = false;
   bool isMaxAuto = false;
@@ -28,8 +34,6 @@ class WindowService extends GetxService implements WindowListener {
   }
 
   Future<void> init() async {
-    isMaxAuto = AppSettingsController.instance.windowMaxAuto.value;
-    isMaxState = AppSettingsController.instance.windowMaxState.value;
     final width = LocalStorageService.instance.getValue(LocalStorageService.kWindowWidth, 1280.0);
     final height = LocalStorageService.instance.getValue(LocalStorageService.kWindowHeight, 720.0);
     final x = LocalStorageService.instance.getValue(LocalStorageService.kWindowX, 320.0);
@@ -59,8 +63,10 @@ class WindowService extends GetxService implements WindowListener {
     });
   }
 
-  @override
-  void onWindowBlur() {}
+  void windowStateChanged() {
+    final size = mainWindow.size.toSize();
+    final position = mainWindow.position.toOffset();
+    bool maxState = mainWindow.isMaximized;
 
   @override
   void onWindowClose() async {
@@ -144,6 +150,15 @@ class WindowService extends GetxService implements WindowListener {
       await saveNormalWindowState();
     } else {
       _savePipSizeAndPositon(size, position);
+      return;
+    }
+    // max & resize -> resize not record
+    // full & resize -> resize not record
+    // resize & !pip  -> resize record when drag or user resize
+    if (!maxState && !isPIP) {
+      _saveSizeAndPositon(size, position);
+      Log.d('window_resize_record');
+      danmakuFontClamped();
     }
   }
 
@@ -183,10 +198,10 @@ class WindowService extends GetxService implements WindowListener {
   // 启用后，当 Resized/Maximize/full -> re 后调整
   // 通过service 通知 live_controller 更新 danmaku_option
   // 因为media_kit的 w/h 均为 null, 所以只能从外部window_manager设计
-  Future<double> danmakuFontClamped() async {
+  double danmakuFontClamped() {
     // 应该更进一步判断用户是否在直播间界面, 小窗模式恢复默认弹幕尺寸
     if (AppSettingsController.instance.danmakuFontClamped.value && !isPIP) {
-      final size = await windowManager.getSize();
+      final size = mainWindow.size.toSize();
       var windowH = size.height;
       Log.i('player_danmaku_size_h: $windowH');
       // 窗口设计分辨率默认 1280x720
@@ -207,5 +222,13 @@ class WindowService extends GetxService implements WindowListener {
       EventBus.instance.emit(Constant.kUpdateDanmaku, AppSettingsController.instance.danmuSize.value);
       return AppSettingsController.instance.danmuSize.value;
     }
+  }
+
+  @override
+  void onClose() {
+    _moveTimer?.cancel();
+    _resizeTimer?.cancel();
+    mainWindow.removeListener(_windowId!);
+    super.onClose();
   }
 }

@@ -1,13 +1,12 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:simple_live_app/app/app_style.dart';
 import 'package:simple_live_app/app/log.dart';
 import 'package:simple_live_app/app/utils.dart';
-import 'package:simple_live_app/routes/route_path.dart';
-import 'package:simple_live_app/services/signalr_service.dart';
+import 'package:simple_live_app/routes/app_navigation.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 class MinePage extends StatelessWidget {
@@ -69,7 +68,7 @@ class MinePage extends StatelessWidget {
                     color: Colors.grey,
                   ),
                   onTap: () {
-                    Get.toNamed(RoutePath.kHistory);
+                    AppNavigator.toHistory();
                   },
                 ),
               ],
@@ -87,7 +86,7 @@ class MinePage extends StatelessWidget {
                 color: Colors.grey,
               ),
               onTap: () {
-                Get.toNamed(RoutePath.kSettingsAccount);
+                AppNavigator.toSettingsAccount();
               },
             ),
             Divider(
@@ -103,7 +102,7 @@ class MinePage extends StatelessWidget {
                 color: Colors.grey,
               ),
               onTap: () {
-                Get.toNamed(RoutePath.kSync);
+                AppNavigator.toDataSync();
               },
             ),
             Divider(
@@ -119,7 +118,7 @@ class MinePage extends StatelessWidget {
                 color: Colors.grey,
               ),
               onTap: () {
-                Get.toNamed(RoutePath.kTools);
+                AppNavigator.toTools();
               },
             ),
             Divider(
@@ -138,7 +137,7 @@ class MinePage extends StatelessWidget {
                     color: Colors.grey,
                   ),
                   onTap: () {
-                    Get.toNamed(RoutePath.kAppstyleSetting);
+                    AppNavigator.toAppstyleSetting();
                   },
                 ),
                 ListTile(
@@ -149,7 +148,7 @@ class MinePage extends StatelessWidget {
                     color: Colors.grey,
                   ),
                   onTap: () {
-                    Get.toNamed(RoutePath.kSettingsIndexed);
+                    AppNavigator.toSettingsIndexed();
                   },
                 ),
                 ListTile(
@@ -160,7 +159,7 @@ class MinePage extends StatelessWidget {
                     color: Colors.grey,
                   ),
                   onTap: () {
-                    Get.toNamed(RoutePath.kSettingsPlay);
+                    AppNavigator.toSettingsPlay();
                   },
                 ),
                 ListTile(
@@ -171,7 +170,7 @@ class MinePage extends StatelessWidget {
                     color: Colors.grey,
                   ),
                   onTap: () {
-                    Get.toNamed(RoutePath.kSettingsDanmu);
+                    AppNavigator.toSettingsDanmu();
                   },
                 ),
                 ListTile(
@@ -182,7 +181,7 @@ class MinePage extends StatelessWidget {
                     color: Colors.grey,
                   ),
                   onTap: () {
-                    Get.toNamed(RoutePath.kSettingsAutoExit);
+                    AppNavigator.toSettingsAutoExit();
                   },
                 ),
                 ListTile(
@@ -193,7 +192,18 @@ class MinePage extends StatelessWidget {
                     color: Colors.grey,
                   ),
                   onTap: () {
-                    Get.toNamed(RoutePath.kSettingsOther);
+                    AppNavigator.toSettingsOther();
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Remix.safe_2_fill),
+                  title: const Text("安全设置"),
+                  trailing: const Icon(
+                    Icons.chevron_right,
+                    color: Colors.grey,
+                  ),
+                  onTap: () {
+                    AppNavigator.toSettingsSafe();
                   },
                 ),
                 ListTile(
@@ -216,11 +226,7 @@ class MinePage extends StatelessWidget {
                       color: Colors.grey,
                     ),
                     onTap: () async {
-                      SignalRService signalRService = SignalRService();
-                      await signalRService.connect();
-                      //Get.toNamed(RoutePath.kTest);
-                      var room = await signalRService.createRoom();
-                      Log.logPrint(room);
+                      Log.logPrint('test');
                     },
                   ),
               ],

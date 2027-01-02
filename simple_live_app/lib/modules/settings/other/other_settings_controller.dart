@@ -14,7 +14,6 @@ import 'package:simple_live_app/app/log.dart';
 import 'package:simple_live_app/app/utils.dart';
 import 'package:simple_live_app/services/firebase_service.dart';
 import 'package:simple_live_app/services/local_storage_service.dart';
-import 'package:window_manager/window_manager.dart';
 
 class OtherSettingsController extends BaseController {
   RxList<LogFileModel> logFiles = <LogFileModel>[].obs;
@@ -199,7 +198,7 @@ class OtherSettingsController extends BaseController {
         allowedExtensions: ['json'],
         type: FileType.custom,
       );
-      if (file == null) {
+      if (file.isEmpty) {
         return;
       }
       final filePath = file.path;

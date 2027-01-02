@@ -140,9 +140,6 @@ class AppSettingsController extends GetxController {
     getPlayerVolume();
     getPipHideDanmu();
 
-    getWindowMaxAuto();
-    getWindowMaxState();
-
     getWindowPipX();
     getWindowPipY();
     getWindowPipWidth();
@@ -409,6 +406,10 @@ class AppSettingsController extends GetxController {
   // 滑动调节亮度/音量上下滑动手势控制
   @SettingItem(defaultValue: false, key: LocalStorageService.kVerticalDragLock)
   var verticalDragLock = false.obs;
+  
+  // 控制全屏模式是否弹出SC
+  @SettingItem(defaultValue: false, key: 'kAutoShowFullSCEnable')
+  var autoShowFullSCEnable = false.obs;
 
   // 控制全屏模式是否弹出SC
   @SettingItem(defaultValue: false, key: 'kAutoShowFullSCEnable')
@@ -457,13 +458,6 @@ class AppSettingsController extends GetxController {
   @SettingItem(defaultValue: true, key: LocalStorageService.kPIPHideDanmu)
   var pipHideDanmu = true.obs;
 
-  /// window Setting
-  // 开屏自动最大化
-  @SettingItem(defaultValue: false, key: LocalStorageService.kWindowMaxAuto)
-  var windowMaxAuto = false.obs;
-
-  @SettingItem(defaultValue: false, key: LocalStorageService.kWindowMaxState)
-  var windowMaxState = false.obs;
 
   /// window小窗size
   @SettingItem(defaultValue: 0.0, key: LocalStorageService.kWindowPipX)
