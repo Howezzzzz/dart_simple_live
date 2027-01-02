@@ -244,6 +244,7 @@ class MyApp extends StatelessWidget {
                                 if (Platform.isWindows) {
                                   WindowService.instance.titleBarHidden.value = false;
                                 }
+                                EventBus.instance.emit(EventBus.kEscapePressed, 0);
                                 return;
                               }
                             }

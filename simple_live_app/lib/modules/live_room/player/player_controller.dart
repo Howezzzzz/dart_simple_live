@@ -2677,8 +2677,8 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
       Log.d('last_window_position:${_lastWindowPosition?.dx}__${_lastWindowPosition?.dy}');
       WindowService.mainWindow.isFullScreen = false;
       WindowService.instance.titleBarHidden.value = false; // 自绘标题栏恢复
-      fullScreenState.value = false;
     }
+    fullScreenState.value = false;
   }
 
   /// 进入窗口全屏：画面占满整个软件窗口（不改变系统级窗口状态；隐藏根层自绘标题栏→画面顶到最上）
