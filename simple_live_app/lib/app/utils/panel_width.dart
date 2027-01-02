@@ -193,8 +193,6 @@ PanelLayout computePanelLayout({
       aspect = aspectByUser;
     } else if (finitePositive(videoWidth) && finitePositive(videoHeight)) {
       aspect = videoWidth / videoHeight; // scaleMode 0 / 5(非法回退) / 其它未知
-    } else {
-      aspect = 16 / 9; // 视频尺寸未就绪时的兜底比例，避免黑边/不自适应
     }
   }
   if (!noLetterbox && aspect == null) {
