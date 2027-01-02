@@ -195,10 +195,9 @@ class LiveRoomController extends PlayerController with WidgetsBindingObserver {
   RxBool showFollowList = true.obs;
 
   @override
-  void onReady() {
-    super.onReady();
+  void onInit() {
+    super.onInit();
     AppSettingsController.instance.isLive.value = true;
-  }
     WidgetsBinding.instance.addObserver(this);
     if (FollowService.instance.followList.isEmpty) {
       FollowService.instance.loadData();
