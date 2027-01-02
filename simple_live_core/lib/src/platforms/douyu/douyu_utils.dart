@@ -166,11 +166,10 @@ class DouyuUtils {
       var exp = payload['exp'];
       if (exp is! int) return null;
       final nowSec = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-      checkRes = nowSec >= exp;
+      return nowSec >= exp;
     } catch (_) {
       return null;
     }
-    return checkRes;
   }
 
   static String? _getJwtToken(String cookie) {
