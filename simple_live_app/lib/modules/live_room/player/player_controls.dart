@@ -216,16 +216,16 @@ Widget buildFullControls(
                       !controller.fullScreenState.value) ...[
                     const SizedBox(width: 4),
                     IconButton(
-                      onPressed: () => windowManager.minimize(),
+                      onPressed: () => WindowService.mainWindow.minimize(),
                       icon: const Icon(Icons.remove, color: Colors.white, size: 24),
                     ),
                     Obx(
                       () => IconButton(
                         onPressed: () async {
-                          if (await windowManager.isMaximized()) {
-                            await windowManager.unmaximize();
+                          if (WindowService.mainWindow.isMaximized) {
+                            WindowService.mainWindow.unmaximize();
                           } else {
-                            await windowManager.maximize();
+                            WindowService.mainWindow.maximize();
                           }
                         },
                         icon: Icon(
@@ -238,7 +238,7 @@ Widget buildFullControls(
                       ),
                     ),
                     IconButton(
-                      onPressed: () => windowManager.close(),
+                      onPressed: () => WindowService.mainWindow.close(),
                       icon: const Icon(Icons.close, color: Colors.white, size: 24),
                     ),
                   ],

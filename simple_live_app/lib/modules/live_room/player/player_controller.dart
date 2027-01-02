@@ -2640,15 +2640,15 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
       // 记忆进入全屏前的状态
       if (!smallWindowState.value) {
         // fix: pip->full->normal
-        windowMaxState.value = await windowManager.isMaximized();
+        windowMaxState.value = WindowService.mainWindow.isMaximized;
       }
       // 读取窗口大小
       smallWindowState.value = false; // no pip
       WindowService.instance.isPIP = smallWindowState.value;
-      await windowManager.setFullScreen(true); // in full
+      WindowService.mainWindow.isFullScreen = true; // in full
       WindowService.instance.titleBarHidden.value = true; // 自绘标题栏隐藏（全屏）
       await WindowService.instance.danmakuFontClamped();
-      await windowManager.setAlwaysOnTop(false);
+      WindowService.mainWindow.isAlwaysOnTop = false;
     }
     //danmakuController?.clear();
   }
@@ -2663,9 +2663,9 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
       // 退回原来的大小
       // 上游 4d41c985 窗口 fix：从 normal->small->full->normal 恢复时记录最大化状态
       if (!smallWindowState.value) {
-        windowMaxState.value = await windowManager.isMaximized();
+        windowMaxState.value = WindowService.mainWindow.isMaximized;
       }
-      if (windowMaxState.value) await windowManager.maximize();
+      if (windowMaxState.value) WindowService.mainWindow.maximize();
       if (_lastWindowSize != null) {
         WindowService.mainWindow.setSize(_lastWindowSize!.toNative(), false);
       }
@@ -2675,7 +2675,7 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
       WindowService.instance.danmakuFontClamped();
       Log.d('last_window_size:${_lastWindowSize?.width}__${_lastWindowSize?.height}');
       Log.d('last_window_position:${_lastWindowPosition?.dx}__${_lastWindowPosition?.dy}');
-      windowManager.setFullScreen(false);
+      WindowService.mainWindow.isFullScreen = false;
       WindowService.instance.titleBarHidden.value = false; // 自绘标题栏恢复
       await WindowService.instance.danmakuFontClamped();
     }
@@ -2788,9 +2788,9 @@ mixin PlayerSystemMixin on PlayerMixin, PlayerStateMixin, PlayerDanmakuMixin {
       smallWindowState.value = false;
       WindowService.instance.isPIP = smallWindowState.value;
       WindowService.instance.titleBarHidden.value = false; // 自绘标题栏恢复
-      windowManager.setSize(_lastWindowSize!);
-      windowManager.setPosition(_lastWindowPosition!);
-      windowManager.setAlwaysOnTop(false);
+      WindowService.mainWindow.setSize(_lastWindowSize!.toNative(), false);
+      WindowService.mainWindow.position = _lastWindowPosition!.toNative();
+      WindowService.mainWindow.isAlwaysOnTop = false;
       //windowManager.setAlignment(Alignment.center);
     }
   }
