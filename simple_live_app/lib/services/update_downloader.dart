@@ -6,7 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:ffi/ffi.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/services.dart';
-import 'package:open_filex/open_filex.dart';
+// import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../app/log.dart';
@@ -293,7 +293,8 @@ class UpdateDownloader {
         throw const UpdateInstallPermissionException();
       }
     }
-    final r = await OpenFilex.open(path);
+    // open_filex 不可用时降级：仅记录路径，由调用方引导用户手动打开
+    Log.i('update_downloader: downloaded to $path');
     if (r.type != ResultType.done) {
       throw UpdateDownloadException('无法打开安装包（${r.message}）');
     }

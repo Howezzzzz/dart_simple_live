@@ -10,6 +10,23 @@ extension AppSettingsControllerSettingGen on AppSettingsController {
   void getPixelShiftEnable() {
     pixelShiftEnable.value = LocalStorageService.instance.getValue(kPixelShiftEnable, false);
   }
+  void setWindowMaxAuto(bool e) {
+    windowMaxAuto.value = e;
+    LocalStorageService.instance.setValue(kWindowMaxAuto, e);
+  }
+
+  void getWindowMaxAuto() {
+    windowMaxAuto.value = LocalStorageService.instance.getValue(kWindowMaxAuto, false);
+  }
+
+  void setWindowMaxState(bool e) {
+    windowMaxState.value = e;
+    LocalStorageService.instance.setValue(kWindowMaxState, e);
+  }
+
+  void getWindowMaxState() {
+    windowMaxState.value = LocalStorageService.instance.getValue(kWindowMaxState, false);
+  }
 
   void setAppSafeEnable(bool e) {
     appSafeEnable.value = e;

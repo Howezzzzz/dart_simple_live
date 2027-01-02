@@ -238,8 +238,8 @@ class MyApp extends StatelessWidget {
                           instance.onTapDown = (TapDownDetails details) async {
                             //如果处于全屏状态，退出全屏
                             if (!Platform.isAndroid && !Platform.isIOS) {
-                              if (await windowManager.isFullScreen()) {
-                                await windowManager.setFullScreen(false);
+                              if (WindowService.mainWindow.isFullScreen) {
+                                WindowService.mainWindow.isFullScreen = false;
                                 // 侧键退出全屏：同步恢复自绘标题栏（与 ESC/exitFull 对齐，防状态失配）
                                 if (Platform.isWindows) {
                                   WindowService.instance.titleBarHidden.value = false;

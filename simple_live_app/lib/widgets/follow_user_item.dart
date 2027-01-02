@@ -164,7 +164,6 @@ class FollowUserItem extends StatelessWidget {
       ),
     );
   }
-}
 
   String getStatusText(FollowUser item) => followStatusText(
         liveStatus: item.liveStatus.value,

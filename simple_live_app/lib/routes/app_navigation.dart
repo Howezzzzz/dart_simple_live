@@ -29,6 +29,17 @@ class AppNavigator {
     }
   }
 
+  /// home
+  /// 搜索
+  static void toSearch() {
+    _go(RoutePath.kSearch);
+  }
+
+  /// 跳转至分类详情
+  static void toCategoryDetail({required Site site, required LiveSubCategory category}) {
+    _go(RoutePath.kCategoryDetail, arguments: [site, category]);
+  }
+
   /// 跳转至直播间
   static void toLiveRoomDetail({required Site site, required String roomId}) async {
     // 不再提示
