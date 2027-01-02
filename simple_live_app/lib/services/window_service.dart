@@ -89,13 +89,13 @@ class WindowService extends GetxService {
             danmakuFontClamped();
             break;
           case WindowClosedEvent():
-            await saveNormalWindowState();
             if (Platform.isLinux) {
               exit(0);
             }
             break;
           case WindowCloseRequestedEvent():
             await saveNormalWindowState();
+            _cleanup();
             await mainWindow.close();
             break;
           default:
