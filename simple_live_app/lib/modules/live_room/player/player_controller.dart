@@ -35,7 +35,6 @@ import 'package:simple_live_app/services/local_storage_service.dart';
 import 'package:simple_live_app/modules/live_room/danmaku/danmaku_emoticon.dart';
 import 'package:simple_live_core/simple_live_core.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
-import 'package:window_manager/window_manager.dart';
 
 // 音量均衡滤镜链与纯逻辑见 app/utils/volume_norm.dart
 // （两段：dynaudnorm 轻压 + loudnorm 定标准；选用依据见该文件头注释与
