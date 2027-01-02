@@ -7,7 +7,6 @@ import 'package:simple_live_app/app/utils.dart';
 import 'package:simple_live_app/modules/mine/account/account_controller.dart';
 import 'package:simple_live_app/services/platform_service.dart';
 import 'package:simple_live_app/widgets/site_setting_card.dart';
-import 'package:simple_live_app/app/utils/pixel_shift.dart';
 
 class AccountPage extends GetView<AccountController> {
   const AccountPage({super.key});
